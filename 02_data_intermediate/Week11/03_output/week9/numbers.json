@@ -1,0 +1,178 @@
+{
+  "seed": 1465,
+  "n_boot": 200,
+  "n_folds": 5,
+  "n_full": 5645,
+  "n_biased": 2740,
+  "n_biased_treated": 1412,
+  "n_biased_control": 1328,
+  "n_clusters_biased": 192,
+  "tau_rct": 0.031073423100765673,
+  "tau_naive": 0.19986828018276476,
+  "gbr_params": {
+    "learning_rate": 0.05,
+    "max_depth": 3,
+    "n_estimators": 100,
+    "min_samples_leaf": 100
+  },
+  "cv": [
+    {
+      "model": "Outcome",
+      "learner": "GBR depth 2, 100 trees, leaf 50",
+      "cv_loss": 0.1554901361216542
+    },
+    {
+      "model": "Outcome",
+      "learner": "GBR depth 2, 100 trees, leaf 100",
+      "cv_loss": 0.15577084221361417
+    },
+    {
+      "model": "Outcome",
+      "learner": "GBR depth 2, 200 trees, leaf 50",
+      "cv_loss": 0.15567025366007436
+    },
+    {
+      "model": "Outcome",
+      "learner": "GBR depth 2, 200 trees, leaf 100",
+      "cv_loss": 0.155586072040483
+    },
+    {
+      "model": "Outcome",
+      "learner": "GBR depth 3, 100 trees, leaf 50",
+      "cv_loss": 0.15483243274666764
+    },
+    {
+      "model": "Outcome",
+      "learner": "GBR depth 3, 100 trees, leaf 100",
+      "cv_loss": 0.15455625125034014
+    },
+    {
+      "model": "Outcome",
+      "learner": "GBR depth 3, 200 trees, leaf 50",
+      "cv_loss": 0.15511799888376443
+    },
+    {
+      "model": "Outcome",
+      "learner": "GBR depth 3, 200 trees, leaf 100",
+      "cv_loss": 0.15473783439120664
+    },
+    {
+      "model": "Outcome",
+      "learner": "OLS (linear in S, X, D)",
+      "cv_loss": 0.16011403414216735
+    },
+    {
+      "model": "Outcome",
+      "learner": "Constant (mean)",
+      "cv_loss": 0.22045114284192016
+    },
+    {
+      "model": "Propensity",
+      "learner": "Logit on S, X (Week 7)",
+      "cv_loss": 0.6028419700146832
+    },
+    {
+      "model": "Propensity",
+      "learner": "Gradient-boosted classifier",
+      "cv_loss": 0.606320796133124
+    },
+    {
+      "model": "Propensity",
+      "learner": "Constant (share Local)",
+      "cv_loss": 0.6926771831122576
+    }
+  ],
+  "aipw_by_hand_S": 0.039321310926540134,
+  "aipw_by_hand_noS": 0.20364660369172413,
+  "outcome_only_S": 0.029009875672910065,
+  "ps_range_S": [
+    0.05170885474145758,
+    0.9481389016188926
+  ],
+  "ps_range_noS": [
+    0.40198694979222394,
+    0.6411731379421697
+  ],
+  "share_outside_05_95_S": 0.0,
+  "share_outside_10_90_S": 0.024817518248175182,
+  "max_ipw_weight_S": 14.70652714401408,
+  "dr": {
+    "dr_gbr__S": {
+      "tau": 0.03932131092654013,
+      "se": 0.03096459202724855,
+      "lo": -0.040727225198641255,
+      "hi": 0.0924160932605832,
+      "bias_removed": 0.9511366165512513
+    },
+    "dr_gbr__noS": {
+      "tau": 0.20364660369172413,
+      "se": 0.03625004834275389,
+      "lo": 0.12923288128000013,
+      "hi": 0.27377213399085015,
+      "bias_removed": -0.022384115098506217
+    },
+    "dr_linear__S": {
+      "tau": 0.039321310926539774,
+      "se": 0.03096459202724855,
+      "lo": -0.04072722519864165,
+      "hi": 0.0924160932605829,
+      "bias_removed": 0.9511366165512533
+    },
+    "dr_linear__noS": {
+      "tau": 0.20364660369172433,
+      "se": 0.03625004834275391,
+      "lo": 0.12923288127999993,
+      "hi": 0.27377213399085054,
+      "bias_removed": -0.022384115098507365
+    },
+    "dr_sparse__S": {
+      "tau": 0.03932131092654012,
+      "se": 0.03096459202724855,
+      "lo": -0.040727225198641276,
+      "hi": 0.09241609326058318,
+      "bias_removed": 0.9511366165512513
+    },
+    "dr_sparse__noS": {
+      "tau": 0.20364660369172416,
+      "se": 0.03625004834275389,
+      "lo": 0.1292328812800001,
+      "hi": 0.27377213399085015,
+      "bias_removed": -0.02238411509850638
+    },
+    "dr_forest__S": {
+      "tau": 0.04023538024807612,
+      "se": 0.03099645220081407,
+      "lo": -0.04212539346224577,
+      "hi": 0.09462665010430296,
+      "bias_removed": 0.9457213489457225
+    },
+    "dr_forest__noS": {
+      "tau": 0.20199873660287157,
+      "se": 0.03625406734941869,
+      "lo": 0.1313519374806848,
+      "hi": 0.2769255963005051,
+      "bias_removed": -0.012621571870947796
+    },
+    "dr_linear_rf__S": {
+      "tau": 0.039464150914056716,
+      "se": 0.032107786959630576,
+      "lo": -0.03917512432664154,
+      "hi": 0.09433329569728126,
+      "bias_removed": 0.9502903823117377
+    },
+    "dr_linear_rf__noS": {
+      "tau": 0.20332826401566134,
+      "se": 0.03619250666682563,
+      "lo": 0.13009948172898417,
+      "hi": 0.27259906497484676,
+      "bias_removed": -0.02049815908322227
+    },
+    "dr_linear__full": {
+      "tau": 0.03420135130212639,
+      "se": 0.026725284415026966,
+      "lo": -0.017756380919695128,
+      "hi": 0.08481043659715948,
+      "bias_removed": 0.9814690550681813
+    }
+  }
+}

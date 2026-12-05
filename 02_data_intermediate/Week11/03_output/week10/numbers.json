@@ -1,0 +1,327 @@
+{
+  "seed": 1465,
+  "n_boot": 200,
+  "n_folds": 5,
+  "n_full": 5645,
+  "n_biased": 2740,
+  "n_clusters_full": 202,
+  "n_clusters_biased": 192,
+  "tau_rct": 0.031073423100765673,
+  "se_rct": 0.026155098510049286,
+  "tau_naive": 0.19986828018276476,
+  "se_naive": 0.032263661421783635,
+  "rct_lo": -0.020190569978930924,
+  "rct_hi": 0.08233741618046227,
+  "gbr_params": {
+    "learning_rate": 0.05,
+    "max_depth": 3,
+    "n_estimators": 100,
+    "min_samples_leaf": 100
+  },
+  "cv_outcome": [
+    {
+      "learner": "GBR depth 2, 100 trees, leaf 50",
+      "mse": 0.15539479015158553
+    },
+    {
+      "learner": "GBR depth 2, 100 trees, leaf 100",
+      "mse": 0.1556141243557021
+    },
+    {
+      "learner": "GBR depth 2, 200 trees, leaf 50",
+      "mse": 0.15572837023046712
+    },
+    {
+      "learner": "GBR depth 2, 200 trees, leaf 100",
+      "mse": 0.15557260881788762
+    },
+    {
+      "learner": "GBR depth 3, 100 trees, leaf 50",
+      "mse": 0.15488949063127033
+    },
+    {
+      "learner": "GBR depth 3, 100 trees, leaf 100",
+      "mse": 0.15453701706220116
+    },
+    {
+      "learner": "GBR depth 3, 200 trees, leaf 50",
+      "mse": 0.1551523622696134
+    },
+    {
+      "learner": "GBR depth 3, 200 trees, leaf 100",
+      "mse": 0.15469193540476653
+    },
+    {
+      "learner": "OLS (linear in S, X)",
+      "mse": 0.16034702944839987
+    },
+    {
+      "learner": "Constant (mean)",
+      "mse": 0.22045114284192016
+    }
+  ],
+  "cv_logit_logloss": 0.6028419700146832,
+  "linear_analytic_biased": {
+    "lo": 0.008910123931336653,
+    "hi": 0.07500370264378789
+  },
+  "linear_coef_biased": {
+    "intercept": 0.07599371962310429,
+    "owner_age": -0.0005391965052405317,
+    "owner_female": 0.015445375819498884,
+    "main_tribe": -0.017329507858904084,
+    "job_gov": 0.025458345749920848
+  },
+  "linear_analytic_full": {
+    "lo": 0.014013054005769975,
+    "hi": 0.054584146237208794
+  },
+  "linear_coef_full": {
+    "intercept": -0.03762141854163573,
+    "owner_age": 0.0010193925177001066,
+    "owner_female": 0.0041864931873439315,
+    "main_tribe": 0.010297454992109746,
+    "job_gov": 0.023252425409574486
+  },
+  "resid_d_range_biased": [
+    -0.9122697218540045,
+    0.9320029813832
+  ],
+  "dml_by_hand": {
+    "biased__S": {
+      "tau": 0.04224887875271844,
+      "se": 0.027944001919098238,
+      "lo": -0.012521365008714105,
+      "hi": 0.09701912251415098
+    },
+    "biased__noS": {
+      "tau": 0.20328066018982807,
+      "se": 0.03235372196904947,
+      "lo": 0.1398673651304911,
+      "hi": 0.26669395524916506
+    },
+    "full__S": {
+      "tau": 0.03424397114222295,
+      "se": 0.025678591737115196,
+      "lo": -0.016086068662522837,
+      "hi": 0.08457401094696873
+    }
+  },
+  "cate": {
+    "linear__biased__S": {
+      "sd": 0.015694467926975854,
+      "p05": 0.018736710551138847,
+      "p95": 0.0712572138660022,
+      "share_neg": 0.0
+    },
+    "nonpar__biased__S": {
+      "sd": 0.0565055795121227,
+      "p05": -0.09703751641862383,
+      "p95": 0.11651705868638225,
+      "share_neg": 0.23284671532846715
+    },
+    "linear__biased__noS": {
+      "sd": 0.017645151191172197,
+      "p05": 0.1896623242272177,
+      "p95": 0.2477299231570112,
+      "share_neg": 0.0
+    },
+    "nonpar__biased__noS": {
+      "sd": 0.023993854798043765,
+      "p05": 0.1697031741420742,
+      "p95": 0.23468029592192816,
+      "share_neg": 0.0
+    },
+    "linear__full__S": {
+      "sd": 0.019154174449666682,
+      "p05": 0.004277204499177317,
+      "p95": 0.06533537021717754,
+      "share_neg": 0.02267493356953056
+    },
+    "nonpar__full__S": {
+      "sd": 0.048384084404128676,
+      "p05": -0.029199065161215416,
+      "p95": 0.15020186332918356,
+      "share_neg": 0.271036315323295
+    }
+  },
+  "dml": {
+    "linear__biased__S": {
+      "tau": 0.04195691328756228,
+      "se": 0.03095540297250518,
+      "lo": -0.03213924808327181,
+      "hi": 0.10170506397486435,
+      "gap": 0.010883490186796605,
+      "bias_removed": 0.9355223827612856
+    },
+    "nonpar__biased__S": {
+      "tau": 0.03696756099374065,
+      "se": 0.029665615276340238,
+      "lo": -0.03666693130046444,
+      "hi": 0.09224603433900598,
+      "gap": 0.005894137892974976,
+      "bias_removed": 0.9650810575934096
+    },
+    "linear__biased__noS": {
+      "tau": 0.20319016315100713,
+      "se": 0.0353251171925033,
+      "lo": 0.13154772139966048,
+      "hi": 0.26937689468931497,
+      "gap": 0.17211674005024147,
+      "bias_removed": -0.019680001071529278
+    },
+    "nonpar__biased__noS": {
+      "tau": 0.20295909307305504,
+      "se": 0.035313156411597504,
+      "lo": 0.13136437264674936,
+      "hi": 0.2695494320878134,
+      "gap": 0.17188566997228938,
+      "bias_removed": -0.018311060797242144
+    },
+    "linear__full__S": {
+      "tau": 0.034298600121489387,
+      "se": 0.026215666173022175,
+      "lo": -0.01715313679953276,
+      "hi": 0.08607363684151838,
+      "gap": 0.0032251770207237136,
+      "bias_removed": 0.9808929189166175
+    },
+    "nonpar__full__S": {
+      "tau": 0.03422849650129212,
+      "se": 0.026161170497627794,
+      "lo": -0.0168841250333721,
+      "hi": 0.08580215409472851,
+      "gap": 0.00315507340052645,
+      "bias_removed": 0.9813082373771984
+    }
+  },
+  "corr_boot_lin_np_biased": 0.9903992980343435,
+  "ate_dim_full": 0.018869798827637396,
+  "cumgain": {
+    "linear": {
+      "area_above_baseline": -0.0017820680764746126,
+      "gain_at_20": 0.003112582781456941,
+      "gain_at_50": 0.002631557785712002,
+      "top20_effect": 0.015562913907284906,
+      "top20_se": 0.05277145023673876,
+      "rest_effect": 0.035166712752215425,
+      "rest_se": 0.02992228645689099,
+      "top20_mean_age": 70.51240035429583
+    },
+    "nonpar": {
+      "area_above_baseline": -0.00010671167608847464,
+      "gain_at_20": 0.012934327700682847,
+      "gain_at_50": 0.0011323912160232374,
+      "top20_effect": 0.06467163850341422,
+      "top20_se": 0.04679868349372514,
+      "rest_effect": 0.004703837537322104,
+      "rest_se": 0.032310607789915416,
+      "top20_mean_age": 65.25907883082374
+    },
+    "age": {
+      "area_above_baseline": 0.0028930826709815637,
+      "gain_at_20": 0.0012189225001413063,
+      "gain_at_50": 0.015908374836245465,
+      "top20_effect": 0.006094612500706527,
+      "top20_se": 0.04351605787520713,
+      "rest_effect": 0.032361275090865935,
+      "rest_se": 0.027800698677056923,
+      "top20_mean_age": 77.39858281665191
+    }
+  },
+  "corr_oof_lin_np": 0.5041689077648335,
+  "oof_sd": {
+    "linear": 0.030056025037007487,
+    "nonpar": 0.055715301379121895
+  },
+  "benchmark_table": [
+    {
+      "estimate": 0.031073423100765673,
+      "ci_lo": -0.020190569978930924,
+      "ci_hi": 0.08233741618046227,
+      "sample": "Full",
+      "S_included": "Yes",
+      "ci_type": "c",
+      "gap_to_benchmark": 0.0,
+      "inside_benchmark_ci": true,
+      "estimator": "Experimental benchmark $\\hat\\tau^{\\,\\mathrm{RCT}}$ (OLS, $D$ + S + X)"
+    },
+    {
+      "estimate": 0.19986828018276476,
+      "ci_lo": 0.13663150379606884,
+      "ci_hi": 0.2631050565694607,
+      "sample": "Biased",
+      "S_included": "No",
+      "ci_type": "c",
+      "gap_to_benchmark": 0.1687948570819991,
+      "inside_benchmark_ci": false,
+      "estimator": "Naive $\\hat\\tau^{\\,\\mathrm{naive}}$ (OLS, $D$ + X)"
+    },
+    {
+      "estimate": 0.029582200907660727,
+      "ci_lo": -0.02909390937056374,
+      "ci_hi": 0.08379744542664,
+      "sample": "Biased",
+      "S_included": "Yes",
+      "ci_type": "b",
+      "gap_to_benchmark": -0.0014912221931049456,
+      "inside_benchmark_ci": true,
+      "estimator": "IPW, Hajek (Week 7)"
+    },
+    {
+      "estimate": 0.039321310926539774,
+      "ci_lo": -0.04072722519864165,
+      "ci_hi": 0.0924160932605829,
+      "sample": "Biased",
+      "S_included": "Yes",
+      "ci_type": "b",
+      "gap_to_benchmark": 0.0082478878257741,
+      "inside_benchmark_ci": true,
+      "estimator": "Doubly robust, \\texttt{LinearDRLearner} (Week 9)"
+    },
+    {
+      "estimate": 0.20364660369172433,
+      "ci_lo": 0.12923288127999993,
+      "ci_hi": 0.27377213399085054,
+      "sample": "Biased",
+      "S_included": "No",
+      "ci_type": "b",
+      "gap_to_benchmark": 0.17257318059095866,
+      "inside_benchmark_ci": false,
+      "estimator": "Doubly robust, S hidden (Week 9)"
+    },
+    {
+      "estimate": 0.04195691328756228,
+      "ci_lo": -0.03213924808327181,
+      "ci_hi": 0.10170506397486435,
+      "sample": "Biased",
+      "S_included": "Yes",
+      "ci_type": "b",
+      "gap_to_benchmark": 0.010883490186796605,
+      "inside_benchmark_ci": true,
+      "estimator": "Linear DML, \\texttt{LinearDML}"
+    },
+    {
+      "estimate": 0.03696756099374065,
+      "ci_lo": -0.03666693130046444,
+      "ci_hi": 0.09224603433900598,
+      "sample": "Biased",
+      "S_included": "Yes",
+      "ci_type": "b",
+      "gap_to_benchmark": 0.005894137892974976,
+      "inside_benchmark_ci": true,
+      "estimator": "Non-linear DML, \\texttt{NonParamDML}"
+    },
+    {
+      "estimate": NaN,
+      "ci_lo": NaN,
+      "ci_hi": NaN,
+      "sample": "Biased",
+      "S_included": "Yes",
+      "ci_type": "",
+      "gap_to_benchmark": NaN,
+      "inside_benchmark_ci": false,
+      "estimator": "Causal forest (to be added)"
+    }
+  ]
+}

@@ -1,0 +1,188 @@
+{
+  "seed": 1465,
+  "n_boot": 500,
+  "alpha": 0.0,
+  "gamma": 1.0,
+  "n_registered_with_exempt": 14381,
+  "n_full": 5645,
+  "n_full_treated": 2884,
+  "n_full_control": 2761,
+  "n_clusters_full": 202,
+  "central_mean_full": 0.3136544730170228,
+  "tau_dim_full": 0.018869798827637396,
+  "tau_rct": 0.031073423100765673,
+  "se_rct": 0.026155098510049286,
+  "p_rct": 0.23481584552506884,
+  "dim_all_registered": 0.04663049378203021,
+  "reasons": [
+    {
+      "outcome": "Any exemption",
+      "central_mean": 0.3136544730170228,
+      "local_mean": 0.3325242718446602,
+      "tau": 0.031073423100765673,
+      "se": 0.026155098510049286,
+      "p": 0.23481584552506884,
+      "N": 5645
+    },
+    {
+      "outcome": "Reason: elderly",
+      "central_mean": 0.1394422310756972,
+      "local_mean": 0.18654646324549237,
+      "tau": 0.047766029489103294,
+      "se": 0.022187577520743244,
+      "p": 0.03133222937260595,
+      "N": 5645
+    },
+    {
+      "outcome": "Reason: widow",
+      "central_mean": 0.14958348424483883,
+      "local_mean": 0.11997226074895978,
+      "tau": -0.01793761514993037,
+      "se": 0.013584029314868927,
+      "p": 0.18667048321348356,
+      "N": 5645
+    },
+    {
+      "outcome": "Reason: other",
+      "central_mean": 0.02462875769648678,
+      "local_mean": 0.026005547850208043,
+      "tau": 0.0012450087615927773,
+      "se": 0.006658302838323148,
+      "p": 0.8516716866195402,
+      "N": 5645
+    },
+    {
+      "outcome": "Discretionary (reason contradicts owner traits)",
+      "central_mean": 0.039478449837015574,
+      "local_mean": 0.03952843273231623,
+      "tau": -0.0008356496044606213,
+      "se": 0.0074967741774828655,
+      "p": 0.9112453264173455,
+      "N": 5645
+    },
+    {
+      "outcome": "Enumerator disagrees with collector",
+      "central_mean": 0.04855072463768116,
+      "local_mean": 0.06171983356449376,
+      "tau": 0.013269684244614891,
+      "se": 0.009299123605815276,
+      "p": 0.1535850135081939,
+      "N": 5644
+    }
+  ],
+  "share_discretionary_central": 0.1258660508083141,
+  "share_discretionary_local": 0.11887382690302398,
+  "n_biased": 2740,
+  "n_biased_treated": 1412,
+  "n_biased_control": 1328,
+  "age_range_biased": [
+    [
+      18.0,
+      18.0
+    ],
+    [
+      87.5,
+      99.0
+    ]
+  ],
+  "tau_dim_biased": 0.2187745315539779,
+  "tau_naive": 0.19986828018276476,
+  "tau_adj_ols_biased": 0.04112288510871598,
+  "dowhy_estimate": 0.03858087063385518,
+  "dowhy_backdoor_vars": [
+    "owner_age"
+  ],
+  "refute_cc_new": 0.03862277300715948,
+  "refute_cc_p": 0.98,
+  "refute_subset_new": 0.0365475030561613,
+  "refute_subset_p": 0.96,
+  "table1": [
+    {
+      "estimate": "Difference in means",
+      "sample": "Full",
+      "tau": 0.018869798827637396,
+      "cluster_se": NaN,
+      "boot_lo": -0.04344410808939385,
+      "boot_hi": 0.08431742005756106
+    },
+    {
+      "estimate": "Regression: Y on D + age, female, Luluwa, state job",
+      "sample": "Full",
+      "tau": 0.031073423100765673,
+      "cluster_se": 0.026155098510049286,
+      "boot_lo": -0.023093048106232802,
+      "boot_hi": 0.08721535713814337
+    },
+    {
+      "estimate": "Difference in means",
+      "sample": "Biased",
+      "tau": 0.2187745315539779,
+      "cluster_se": NaN,
+      "boot_lo": 0.15412934987671897,
+      "boot_hi": 0.28471948088268373
+    },
+    {
+      "estimate": "Regression: Y on D + female, Luluwa, state job (no S)",
+      "sample": "Biased",
+      "tau": 0.19986828018276476,
+      "cluster_se": 0.032263661421783635,
+      "boot_lo": 0.13512677340016316,
+      "boot_hi": 0.262469881901761
+    },
+    {
+      "estimate": "Regression: Y on D + S + X (backdoor adjustment)",
+      "sample": "Biased",
+      "tau": 0.04112288510871598,
+      "cluster_se": 0.029227487564310702,
+      "boot_lo": -0.014144264024818122,
+      "boot_hi": 0.09525408308877518
+    }
+  ],
+  "balance": [
+    {
+      "covariate": "Owner age (S)",
+      "full_central": 56.41090184715683,
+      "full_local": 56.07905686546463,
+      "full_p": 0.6593111355884159,
+      "biased_central": 49.777484939759034,
+      "biased_local": 62.84808781869688,
+      "biased_p": 1.811892035073837e-65
+    },
+    {
+      "covariate": "Owner 55 or older",
+      "full_central": 0.537124230351322,
+      "full_local": 0.5360610263522885,
+      "full_p": 0.9620246517791928,
+      "biased_central": 0.3546686746987952,
+      "biased_local": 0.7344192634560907,
+      "biased_p": 1.3794745665885255e-62
+    },
+    {
+      "covariate": "Owner female",
+      "full_central": 0.2767113364722926,
+      "full_local": 0.24895977808599168,
+      "full_p": 0.17374271303078204,
+      "biased_central": 0.22816265060240964,
+      "biased_local": 0.28895184135977336,
+      "biased_p": 0.010217971683884679
+    },
+    {
+      "covariate": "Owner Luluwa",
+      "full_central": 0.7707352408547627,
+      "full_local": 0.805131761442441,
+      "full_p": 0.286478500840576,
+      "biased_central": 0.7537650602409639,
+      "biased_local": 0.8080736543909348,
+      "biased_p": 0.11827519418373703
+    },
+    {
+      "covariate": "Owner works for state",
+      "full_central": 0.23904382470119523,
+      "full_local": 0.22330097087378642,
+      "full_p": 0.3751084005972064,
+      "biased_central": 0.2371987951807229,
+      "biased_local": 0.23229461756373937,
+      "biased_p": 0.8122376607284086
+    }
+  ]
+}

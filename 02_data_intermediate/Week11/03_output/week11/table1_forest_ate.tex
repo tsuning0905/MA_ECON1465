@@ -1,0 +1,11 @@
+\begin{tabular}{lccc}
+\toprule
+Estimator (full sample) & ATE & 95\% CI & CI width \\
+\midrule
+Causal forest, \texttt{ate\_interval} (mean of $\hat\tau(x_i)$) & 0.035 & [$-$0.033, 0.102]$^a$ & 0.135 \\
+Causal forest, mean of DR scores $\Gamma_i$ (cluster SE) & 0.034 & [$-$0.017, 0.086]$^c$ & 0.103 \\
+Linear DML (Week 10) & 0.034 & [$-$0.017, 0.086]$^b$ & 0.103 \\
+Non-linear DML (Week 10) & 0.034 & [$-$0.017, 0.086]$^b$ & 0.103 \\
+Experimental benchmark $\hat\tau^{\,\mathrm{RCT}}$ (OLS) & 0.031 & [$-$0.020, 0.082]$^c$ & 0.103 \\
+\bottomrule
+\end{tabular}

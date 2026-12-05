@@ -1,0 +1,140 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.9in]{geometry}
+\usepackage{booktabs,graphicx,float,amsmath,xcolor,enumitem,multirow}
+\usepackage[hidelinks]{hyperref}
+\usepackage{titlesec}
+\titleformat{\section}{\large\bfseries}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{8pt}{3pt}
+\titlespacing*{\subsection}{0pt}{8pt}{2pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\setlist{nosep,leftmargin=1.2em}
+\setlist[itemize]{label=\textbullet}
+\newcommand{\taurct}{\hat\tau^{\,\mathrm{RCT}}}
+\newcommand{\taunaive}{\hat\tau^{\,\mathrm{naive}}}
+
+\begin{document}
+
+\begin{center}
+{\Large\bfseries Do Local Chiefs Grant More Favors?\\ Collector Type, Tax Exemptions and Bribery in Kananga}
+
+\vspace{4pt}
+\textbf{Name:} Tsu Ning Tsao \quad \textbf{Student Number:} 1012713137
+\end{center}
+
+\textbf{Research summary.} When neighbourhood chiefs (Local) instead of state agents (Central) collect the property tax, do more properties get exempted, and are the extra exemptions justified by the owner's legal status or discretionary favours, an in-kind form of bribery? \textbf{Data:} replication data of Bal\'an et al.\ (2022), 2018 property-tax campaign in Kananga, D.R.\ Congo; neighbourhoods (\texttt{a7}) were randomly assigned to Central (\texttt{tmt}=1) or Local (\texttt{tmt}=2); the unit is the property. \textbf{Variables:} outcome $Y$ = \texttt{exempt} (1 if the collector registered the property as exempt); treatment $D$ = \texttt{local}; selection variable $S$ = owner age; other pre-treatment covariates = female, Luluwa (main tribe), works for the state.
+
+\textbf{Track: RCT.} Two datasets, named in every table and figure: the \textbf{full experimental sample} (5,645 properties in 202 neighbourhoods; Section 1) and the \textbf{biased sample} from Week 6 (Recipe B, $\alpha=0$, $\gamma=1$, $S$ = owner age, seed 1465; 2,740 properties in 192 neighbourhoods; Sections 2 and 3). Both are used in full; I did not subsample. Code: \texttt{Week11/00\_master/00\_master.py} reruns Weeks 6--11 from the raw data; this week's step is \texttt{02\_analysis/02\_week11\_causal\_forest.py}; outputs in \texttt{03\_output/week11/}.
+
+\section{The causal forest (full experimental sample)}
+
+\subsection{Step 1: Set-up and fit}
+\begin{itemize}
+\item \textbf{Effect modifiers $X$} (fixed before fitting): \emph{owner age}, \emph{Luluwa owner}, \emph{works for the state}. Controls $W$: \emph{female}. Each $X$ maps to one hypothesis of the paper. Age carries the legal rule (owners 55 and older may be exempt), and the Week 8 meta learners and Week 10 DML both found the effect concentrated among older owners. If Local's extra exemptions go to the elderly, they look \emph{justified}. Luluwa tests \emph{coethnic favouritism} (most chiefs are Luluwa), and state employment tests \emph{favours to connected owners}. If the extra exemptions go to these groups, they look \emph{discretionary}. Female is not tied to a hypothesis, so it only enters the nuisance models.
+\item \textbf{Fit.} \texttt{CausalForestDML} (EconML 0.17.0), on the same data and nuisance models as last week's DML. First stage: $\hat m(x,w)=E[Y\mid x,w]$ by gradient-boosted trees (learning rate 0.05, depth 3, 100 trees, min leaf 100; the Week 9/10 CV choice), and $\hat e(x,w)=\Pr(D=1\mid x,w)$ by logistic regression. Cross-fitting with \textbf{5 folds formed by neighbourhood} (\texttt{GroupKFold}, \texttt{groups=a7}). Second stage: \textbf{4,000 trees}, \textbf{honest} (each tree splits on one half of its subsample and estimates on the other), subsample 45\%, at least 50 properties per leaf, \textbf{seed 1465}. One fit takes about 20 seconds, so I did not need fewer trees. In the full sample $\hat e$ ranges only from 0.39 to 0.60, as it should under randomisation.
+\item \textbf{Estimating equation.} With cross-fitted residuals $\tilde Y_i=\texttt{exempt}_i-\hat m^{(-k(i))}(x_i,w_i)$ and $\tilde D_i=\texttt{local}_i-\hat e^{(-k(i))}(x_i,w_i)$, the forest solves at each point $x$ a weighted residual-on-residual regression:
+\[
+\hat\tau(x)=\arg\min_{\tau}\sum_{i=1}^{N}\alpha_i(x)\big(\tilde Y_i-\tau\,\tilde D_i\big)^2
+=\frac{\sum_i\alpha_i(x)\,\tilde D_i\tilde Y_i}{\sum_i\alpha_i(x)\,\tilde D_i^2},
+\qquad
+\alpha_i(x)=\frac1B\sum_{b=1}^{B}\frac{\mathbf 1\{x_i\in L_b(x)\}}{|L_b(x)|}.
+\]
+Here $L_b(x)$ is the leaf of tree $b$ that contains $x$, and $B=4{,}000$. \textbf{The weights} $\alpha_i(x)$ measure how often property $i$ falls in the same leaf as $x$. Because the trees split where the effect changes, they act as a data-chosen kernel: for a 65-year-old Luluwa owner in a private job, $\hat\tau(x)$ is the DML slope computed mostly from similar owners. \textbf{Difference from Week 10.} DML used the same $\tilde Y,\tilde D$ but one \emph{global} final stage: a linear $\theta(x)=x'\beta$ (\texttt{LinearDML}), or a boosted fit of $\tilde Y/\tilde D$ (\texttt{NonParamDML}) with no confidence interval for $\theta(x)$. The forest instead fits a separate \emph{local} regression at every $x$. Its trees are grown to find heterogeneity in $\tau$, not in $Y$, and honesty gives valid pointwise confidence intervals.
+\end{itemize}
+
+\subsection{Step 2: The ATE and the histogram of CATEs}
+\begin{table}[H]\centering\small
+\caption{Full experimental sample ($N=5{,}645$): causal-forest ATE vs the Week 10 DML ATEs.}
+\input{table1_forest_ate.tex}
+\par\smallskip\footnotesize $^a$ EconML \texttt{ate\_interval}: the forest's own variance of the mean prediction (not clustered). $^b$ 200 bootstrap draws resampling neighbourhoods (Week 10). $^c$ SE clustered by neighbourhood; $\Gamma_i$ are the doubly robust scores of Step 3.
+\end{table}
+\textbf{ATE.} The forest gives \textbf{0.035} (95\% CI $[-0.033, 0.102]$). This is the same as both Week 10 DML estimates (linear 0.034, non-linear 0.034) and close to $\taurct=0.031$, which is expected: all three use the same residuals and differ only in the final stage. The \texttt{ate\_interval} is wider than the DML bootstrap interval (0.135 vs 0.103), because it is built from the variance of the forest's local estimates rather than from the efficient score, and it is not clustered. The mean of the doubly robust scores gives the same point estimate with a cluster-robust CI of $[-0.017, 0.086]$, identical to DML.
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.72\linewidth]{figure1_cate_hist.pdf}
+\caption{Full experimental sample: histogram of $\hat\tau(x_i)$ from the causal forest (4,000 trees).}
+\end{figure}
+\textbf{Histogram.} The CATEs range from $-0.037$ to $0.148$ (5th--95th percentile $-0.021$ to $0.123$, SD 0.043). A quarter of the properties (26\%) have a negative $\hat\tau$. The spikes come from the covariates: two of the three $X$ are binary, so properties share a few age bands $\times$ 4 cells. Most of this spread is noise, though. The median pointwise 95\% CI is 0.134 wide, three times the SD of the CATEs, and only 17\% of the pointwise CIs exclude zero. So the histogram alone does not show heterogeneity; the group tests below do.
+
+\subsection{Step 3: Group effects with confidence intervals}
+For each property I build the doubly robust score
+$\Gamma_i=\hat\tau_{-i}(x_i)+\dfrac{\tilde D_i}{\hat e_i(1-\hat e_i)}\big(\tilde Y_i-\hat\tau_{-i}(x_i)\tilde D_i\big)$,
+with the out-of-bag forest prediction $\hat\tau_{-i}$, so that property $i$ never helps estimate its own effect. Its mean is the ATE (0.034). Regressing $\Gamma_i$ on two group dummies with no constant gives the group ATEs. Regressing it on a constant and one dummy gives the test of the difference. SEs are clustered by neighbourhood, the unit of randomisation; HC1 $p$-values are shown for comparison.
+\begin{table}[H]\centering\small
+\caption{Full experimental sample: group ATEs from the doubly robust scores $\Gamma_i$ (best linear projection on group dummies).}
+\resizebox{\linewidth}{!}{\input{table2_group_effects.tex}}
+\par\smallskip\footnotesize SE in parentheses, clustered by neighbourhood (202 clusters); 95\% CI $=\pm1.96$ SE. Difference = first minus second group. Age split at the legal threshold of 55.
+\end{table}
+\begin{figure}[H]\centering
+\includegraphics[width=0.75\linewidth]{figure2_group_effects.pdf}
+\caption{Full experimental sample: group effects with 95\% cluster-robust CIs (Table 2). Dashed: overall forest ATE.}
+\end{figure}
+\textbf{Older owners gain the most, but the gap is not larger than the confidence intervals.} Local raises the exemption rate by 5.7 points for owners 55 and older, against 0.8 points for younger owners. The difference is 4.9 points ($p=0.11$), and its 95\% CI, $[-0.010, 0.108]$, includes zero. For the two favouritism splits the gaps are small and far from significant: Luluwa vs other owners 1.0 point ($p=0.79$); state employees vs others 2.3 points ($p=0.39$). All six group CIs overlap and include zero. For my question, the direction matters more than the significance: the extra exemptions under Local, if any, go to owners old enough to qualify by law, not to coethnics or to state employees. This points toward \emph{justified} rather than discretionary exemptions. Clustering also matters for inference: with HC1 SEs the age gap would look significant ($p=0.02$), because exemption decisions are correlated within a neighbourhood.
+
+\subsection{Step 4: Visualising the heterogeneity}
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{figure3_cate_age.pdf}
+\caption{Full experimental sample: $\hat\tau(x)$ along owner age for each tribe $\times$ state-job cell, with 95\% pointwise CIs (bands). Dots: mean out-of-bag CATE by age bin.}
+\end{figure}
+\textbf{Variable importance:} owner age 0.88, state job 0.07, Luluwa 0.05. Almost all splits are on age. Figure 3 shows the shape. The effect is about zero for owners under 55, rises after 55, peaks at age 65 (about 0.13), and falls back toward zero after 80; the same hump appears in every tribe $\times$ job cell. The pointwise bands include zero almost everywhere, so the shape is suggestive, not established.
+
+\begin{table}[H]\centering\small
+\caption{Full experimental sample: mean effect by group from each method.}
+\resizebox{\linewidth}{!}{\input{table3_compare_groups.tex}}
+\par\smallskip\footnotesize DIM: difference in means within the group, SE clustered by neighbourhood. Meta learners: mean in-sample CATE (Week 8). DML: mean out-of-fold CATE (Week 10). Forest: mean $\hat\tau(x_i)$ and mean $\Gamma_i$ (Table 2).
+\end{table}
+\textbf{Do the three methods agree?} On age, yes. Every method puts the larger effect on owners 55 and older (0.034--0.057 vs 0.002--0.012). On state employment, they mostly agree: the effect is larger for state employees in every method except the S-learner, which shows almost no gap because it shrinks the treatment effect toward a common value. On tribe, they disagree on the sign of a gap that is tiny anyway: the experiment has non-Luluwa owners ahead (0.029 vs 0.017), the meta learners, DML and the forest's $\Gamma$ have Luluwa ahead, and the forest's mean $\hat\tau$ is equal (0.035 both). All these gaps are within one experimental SE (0.033--0.049), so the disagreement is noise. I trust the forest's $\Gamma$-based estimates most. They are doubly robust, each comes with a valid confidence interval and a formal test of the difference, and they use out-of-bag predictions. The meta learners and DML give point CATEs only, and the S-learner is known to bias heterogeneity toward zero.
+
+\section{The last row of the benchmark table (biased sample)}
+\begin{table}[H]\centering\small
+\caption{The benchmark exercise: effect of Local on \texttt{exempt}. All rows use the biased sample except the benchmark (full experimental sample).}\label{tab:benchmark}
+\resizebox{\linewidth}{!}{\input{table4_benchmark_final.tex}}
+\par\smallskip\footnotesize $^c$ SE clustered by neighbourhood, CI $\pm1.96$ SE. $^b$ 95\% percentile CI, bootstrap resampling neighbourhoods (500 draws for IPW, 200 for DR and DML; all models refit in each draw). $^a$ EconML \texttt{ate\_interval} of the causal forest. Gap = estimate $-\,\taurct$. Machine-learning estimators use 5 cross-fitting folds formed by neighbourhood; seed 1465 throughout.
+\end{table}
+\begin{figure}[H]\centering
+\includegraphics[width=0.78\linewidth]{figure4_benchmark.pdf}
+\caption{Table 4 as a coefficient plot. Blue/green: $S$ included; red: $S$ excluded; black: benchmark (full sample). Shaded: 95\% CI of $\taurct$.}
+\end{figure}
+
+\textbf{Causal forest row.} On the biased sample, with $S$ among the effect modifiers, the forest's average CATE is \textbf{0.040} (95\% CI $[-0.038, 0.119]$). Its gap to $\taurct=0.031$ is $+0.009$, and it removes 94\% of the selection bias. The interval covers the benchmark but also covers zero, and at \textbf{0.156} it is the widest in the table. It is 1.5 times the width of the benchmark's own interval (0.103) and wider than DML's (0.134). Coverage is therefore not closeness: an interval this wide would also cover any effect from $-0.04$ to $+0.12$. The doubly robust scores of the same forest give 0.037 with a tighter cluster-robust CI ($[-0.019, 0.093]$), so the extra width comes from how \texttt{ate\_interval} measures uncertainty, not from the forest's point estimate.
+
+\textbf{What I did} (paragraph for the paper). \emph{To test whether observational methods can recover the experimental effect, I built a biased sample from the experiment (Week 6). Older owners were kept with higher probability in Local neighbourhoods and lower probability in Central ones (a logistic rule in standardised age, $\gamma=1$). The benchmark is the OLS estimate on the full experimental sample, $\taurct=0.031$. On the biased sample I then applied seven estimators: a naive regression without age; inverse-probability weighting with a logit propensity score; a doubly robust (AIPW) learner with boosted-tree outcome models; the same DR learner with age hidden; linear and non-linear double machine learning; and a causal forest. Every machine-learning estimator is cross-fitted with five folds formed by neighbourhood, and confidence intervals resample neighbourhoods, the unit of randomisation.}
+
+\textbf{What I found} (paragraph for the paper). \emph{Every estimator that conditions on age recovers the benchmark. The five adjusted estimates lie between 0.030 and 0.042, within 0.011 of $\taurct$, and all of their confidence intervals contain it. They remove 94--101\% of the selection bias. The two estimators without age, the naive regression and the DR learner with age hidden, both give about 0.20, six times the benchmark, and their intervals exclude it. The adjustment set is what matters, not the flexibility of the learner. The simplest correct estimator (IPW with the correctly specified logit) comes closest. The most flexible one (the causal forest) has the widest interval. A doubly robust learner gives no protection once the confounder is left out. The benchmark exercise therefore supports the main analysis on one condition: the unconfoundedness assumption must hold for the covariates I condition on. It does not show that the ML estimators would fix an omitted confounder.}
+
+\section{Recovering the propensity I built (biased sample)}
+\textbf{The true propensity.} In Week 6, a treated property was kept with probability $\Lambda(\alpha+\gamma S)$ and a control property with $\Lambda(\alpha-\gamma S)$, where $S$ is age standardised with the full-sample mean and SD, $\alpha=0$ and $\gamma=1$. Let $\pi=0.511$ be the share of Local properties in the full sample (assignment is independent of $S$). Bayes' rule then gives the propensity \emph{in the biased sample}:
+\[
+\Pr(D=1\mid S,\text{kept})=\frac{\pi\,\Lambda(\gamma S)}{\pi\,\Lambda(\gamma S)+(1-\pi)\,\Lambda(-\gamma S)}=\Lambda\big(\mathrm{logit}(\pi)+\gamma S\big),
+\]
+since $\Lambda(\gamma S)/\Lambda(-\gamma S)=e^{\gamma S}$. With $\alpha=0$ the true propensity is therefore exactly a logit with slope $\gamma=1$ and intercept $\mathrm{logit}(\pi)=0.044$. Because $\pi\approx0.5$, this curve is almost the same as the $\Lambda(\alpha+\gamma S)$ I wrote in Week 6. Figure 5 overlays it.
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.75\linewidth]{figure5_propensity.pdf}
+\caption{Biased sample: out-of-fold propensity scores from the logit (blue) and a random forest classifier (green) against $S$, with the true curve (black) and the raw share of Local by $S$ bin (red).}
+\end{figure}
+\begin{table}[H]\centering\small
+\caption{Biased sample ($N=2{,}740$): estimated vs true propensity score.}
+\input{table5_propensity.tex}
+\par\smallskip\footnotesize Logit SEs (in parentheses) clustered by neighbourhood. Log loss and RMSE use out-of-fold predictions (5 folds by neighbourhood). Random forest: 500 trees, min leaf 50, features $S_{std}$ and X, seed 1465. $^\dagger$ Slope of a linear fit of the forest's logit-propensity on $S_{std}$. The intercept of the logit with X is not comparable to $\mathrm{logit}(\pi)$ because X shifts it; the logit on $S$ alone gives intercept 0.052 and slope 1.042.
+\end{table}
+
+\textbf{Step 1--2: Comparison with the rule.} The logit recovers the rule. Its slope on $S$ is \textbf{1.052} (SE 0.064) against $\gamma=1$: same sign, within one SE. On $S$ alone it gives intercept 0.052 against the true 0.044. The three X coefficients are insignificant ($p=0.19$--$0.57$), as they should be, since the rule used only $S$. The random forest recovers the same increasing S-shape in the middle, but it flattens both tails. Its scores run from 0.16 to 0.89 against the true 0.08--0.95, the implied slope is 0.91, and it fits worse out of fold (log loss 0.608 vs 0.603; RMSE against the true curve 0.055 vs 0.036). The tails are where the leaves of 50 properties average young and old owners together. They are also where the IPW weights are largest, which is why I kept the logit as the propensity model in Weeks 7--11.
+
+\textbf{Step 3: What can and cannot be recovered.} From the biased data alone I can identify the \emph{conditional} relationship $\Pr(D=1\mid S)$ in the sample I observe, that is, its shape in $S$. The logit shows that this shape is $\mathrm{logit}(\pi)+\gamma S$. I cannot identify \emph{why} $D$ depends on $S$. The same biased data could come from an experiment where the assignment itself favoured older owners, and the data cannot separate assignment from selection. I also cannot see how many properties were dropped (5,645 became 2,740), nor separate $\alpha$ from $\pi$, which enter the intercept together. Most importantly, the original random assignment is gone. In the biased data $D$ is confounded by $S$ by construction, and unconfoundedness given $S$ is an assumption the biased data cannot test; I know it holds only because I built the selection rule. So the original random assignment is still used in two places in the paper. The first is the benchmark row $\taurct$, which is estimated on the full experimental sample. The second is the heterogeneity results of Section 1, which rest on randomisation in the full sample rather than on the selection-on-observables assumption.
+
+\section{Data considerations}
+\begin{itemize}
+\item \textbf{Full data, no subsample.} The forest runs on all 5,645 properties (full sample) and all 2,740 (biased sample) with 4,000 trees. Each fit takes about 20 seconds on 2 cores, so the reported run uses the full data and thousands of trees. A quick test run with 400 trees (\texttt{ECO1465\_NTREES=400}) moves the ATEs by at most 0.003.
+\item \textbf{Reproducibility.} One command (\texttt{00\_master.py}, about 60 minutes on 2 cores, dominated by the Week 9 and Week 10 bootstraps) rebuilds every table and figure from the raw data. The Week 6--10 numbers reproduce the earlier reports. Seed 1465 throughout. Package versions are pinned in \texttt{requirements.txt}, and all tables are written as \texttt{.tex}/\texttt{.csv} by the code.
+\end{itemize}
+
+\section{Toward Project Two}
+\begin{itemize}
+\item The Benchmark Exercise subsection is finished: Table~\ref{tab:benchmark} and the two paragraphs above go in unchanged.
+\item Heterogeneity results: Table 2, Figure 2 and Figure 3. The main message is that the effect, if any, sits among owners at or above the legal age threshold, which argues against favouritism.
+\item Next: a direct test of the favours question with the outcome ``exempt although under 55'' (an exemption with no legal basis), and a calibration test of the forest (BLP of $\Gamma_i$ on $\hat\tau(x_i)$) to report whether the forest's heterogeneity is real.
+\end{itemize}
+
+\end{document}

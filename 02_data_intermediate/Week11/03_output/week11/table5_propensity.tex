@@ -1,0 +1,10 @@
+\begin{tabular}{lcccc}
+\toprule
+Propensity model (biased sample) & Intercept & Slope on $S_{std}$ & Out-of-fold log loss & RMSE vs true $e(S)$ \\
+\midrule
+Logit: $D$ on $S_{std}$ + X & $-$0.122 (0.278) & 1.052 (0.064) & 0.6029 & 0.036 \\
+Random forest classifier & -- & 0.907$^\dagger$ & 0.6077 & 0.055 \\
+True rule: $\Lambda(\mathrm{logit}(\pi)+\gamma S_{std})$ & 0.044 & 1.000 & 0.5900 & 0 \\
+Constant (share Local) & -- & -- & 0.6927 & -- \\
+\bottomrule
+\end{tabular}
