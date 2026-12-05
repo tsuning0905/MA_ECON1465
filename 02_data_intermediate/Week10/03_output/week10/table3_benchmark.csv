@@ -1,0 +1,9 @@
+estimator,estimate,ci_lo,ci_hi,sample,S_included,ci_type,gap_to_benchmark,inside_benchmark_ci
+"Experimental benchmark $\hat\tau^{\,\mathrm{RCT}}$ (OLS, $D$ + S + X)",0.031073423100765545,-0.020190569978930935,0.08233741618046203,Full,Yes,c,0.0,True
+"Naive $\hat\tau^{\,\mathrm{naive}}$ (OLS, $D$ + X)",0.19986828018276465,0.1366315037960688,0.2631050565694605,Biased,No,c,0.1687948570819991,False
+"IPW, Hajek (Week 7)",0.029582200907660505,-0.029093909370563643,0.08379744542664003,Biased,Yes,b,-0.0014912221931050393,True
+"Doubly robust, \texttt{LinearDRLearner} (Week 9)",0.03932131092660458,-0.04072722519845969,0.09241609322529529,Biased,Yes,b,0.008247887825839038,True
+"Doubly robust, S hidden (Week 9)",0.2036466036917245,0.1292328812799999,0.2737721339908507,Biased,No,b,0.17257318059095894,False
+"Linear DML, \texttt{LinearDML}",0.04195691328759294,-0.03213924808329904,0.10170506397855224,Biased,Yes,b,0.010883490186827396,True
+"Non-linear DML, \texttt{NonParamDML}",0.03696756099374403,-0.03666693130092239,0.09224603434243947,Biased,Yes,b,0.0058941378929784835,True
+Causal forest (to be added),,,,Biased,Yes,,,False

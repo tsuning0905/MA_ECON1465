@@ -1,0 +1,165 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.9in]{geometry}
+\usepackage{booktabs,graphicx,float,amsmath,xcolor,enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{titlesec}
+\titleformat{\section}{\large\bfseries}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{8pt}{3pt}
+\titlespacing*{\subsection}{0pt}{8pt}{2pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\setlist{nosep,leftmargin=1.2em}
+\setlist[itemize]{label=\textbullet}
+\newcommand{\taurct}{\hat\tau^{\,\mathrm{RCT}}}
+\newcommand{\taunaive}{\hat\tau^{\,\mathrm{naive}}}
+\graphicspath{{./}{../week7/}{../week8/}{../week9/}}
+
+\begin{document}
+
+\begin{center}
+{\Large\bfseries Do Local Chiefs Grant More Favors?\\ Collector Type, Tax Exemptions and Bribery in Kananga}
+
+\vspace{4pt}
+\textbf{Name:} Tsu Ning Tsao \quad \textbf{Student Number:} 1012713137
+\end{center}
+
+\textbf{Research summary.} When neighbourhood chiefs (Local) instead of state agents (Central) collect the property tax, do more properties get exempted, and are the extra exemptions justified by the owner's legal status or discretionary favours, an in-kind form of bribery? \textbf{Data:} replication data of Bal\'an et al.\ (2022), 2018 property-tax campaign in Kananga, D.R.\ Congo; neighbourhoods (\texttt{a7}) were randomly assigned to Central (\texttt{tmt}=1) or Local (\texttt{tmt}=2); the unit is the property. \textbf{Variables:} outcome $Y$ = \texttt{exempt} (1 if the collector registered the property as exempt); treatment $D$ = \texttt{local}; selection variable $S$ = owner age; other pre-treatment covariates $X$ = female, Luluwa (main tribe), works for the state.
+
+\textbf{Track: RCT.} Two datasets, named in every table and figure: the \textbf{biased sample} from Week 6 (Recipe B, $\alpha=0$, $\gamma=1$, $S$ = owner age, seed 1465; 2,740 properties in 192 neighbourhoods) and the \textbf{full experimental sample} (5,645 properties in 202 neighbourhoods). Both are used in full; I did not subsample for Double ML. Code: \texttt{Week10/00\_master/00\_master.py} reruns Weeks 6--10 from the raw data; this week's step is \texttt{02\_analysis/02\_week10\_dml.py}; outputs in \texttt{03\_output/week10/}.
+
+\section{Double ML}
+
+\subsection{Step 1: Linear Double ML}
+\begin{itemize}
+\item \textbf{Method.} Partialling out with cross-fitting. Stage 1 predicts $Y$ and $D$ from the covariates and keeps the residuals $\tilde Y=Y-\hat g(x)$ and $\tilde D=D-\hat e(x)$. Stage 2 regresses $\tilde Y$ on $\tilde D$. In \texttt{LinearDML} (EconML) the effect is allowed to vary linearly with the covariates, $\theta(x)=b_0+x'b$, and the ATE is the mean of $\theta(x_i)$. I also code the lecture version by hand: one OLS of $\tilde Y$ on $\tilde D$, i.e.\ a constant $\theta$.
+\item \textbf{Outcome model} $\hat g(x)=E[Y\mid x]$: gradient-boosted trees (\texttt{GradientBoostingRegressor}, learning rate 0.05, depth 3, 100 trees, at least 100 properties per leaf), chosen by grouped CV (Table~1). Unlike the DR outcome model, it does not see $D$.
+\item \textbf{Treatment (propensity) model} $\hat e(x)=\Pr(D=1\mid x)$: logistic regression, the same logit as in Weeks 7 and 9.
+\item \textbf{Covariates.} Biased sample: $S$ and $X$ (and, as a check, $X$ only). Full sample: $S$ and $X$.
+\item \textbf{Cross-fitting: 5 folds formed by neighbourhood} (\texttt{GroupKFold}), so each property's residuals come from models that never saw its neighbourhood. Five folds train each model on 80\% of the data, the same choice as Week 9.
+\item \textbf{CIs.} 200 bootstrap draws resampling neighbourhoods; both nuisance models and the final stage are refit in each draw; percentile 95\% CI.
+\end{itemize}
+
+\begin{table}[H]\centering\small
+\caption{Choosing the DML nuisance models: 5-fold CV by neighbourhood, biased sample, covariates $S$ and $X$.}
+\input{table1_nuisance_cv.tex}
+\par\smallskip\footnotesize GBR grid: depth $\{2,3\}$ $\times$ trees $\{100,200\}$ $\times$ min leaf $\{50,100\}$; only the best is shown (full grid in \texttt{table1\_nuisance\_cv.csv}). Logit log loss from Week 9.
+\end{table}
+
+\begin{table}[H]\centering\small
+\caption{Double ML estimates of the effect of Local on \texttt{exempt}. Panels: biased sample with $S$ included, biased sample with $S$ removed, full experimental sample.}
+\resizebox{\linewidth}{!}{\input{table2_dml.tex}}
+\par\smallskip\footnotesize $^b$ Bootstrap SE and 95\% percentile CI: 200 draws resampling neighbourhoods, all models refit in each draw, seed 1465. $^c$ SE clustered by neighbourhood, CI $=\hat\theta\pm1.96\,$SE (nuisances held fixed). SD of CATE: standard deviation of $\hat\theta(x_i)$ over the sample.
+\end{table}
+
+\textbf{Linear DML on the biased sample with $S$: ATE = 0.042, 95\% CI $[-0.032, 0.102]$. On the full sample: 0.034, CI $[-0.017, 0.086]$}, against $\taurct=0.031$ (CI $[-0.020, 0.082]$) and $\taunaive=0.200$. Linear DML removes 94\% of the selection bias. The by-hand version gives the same point estimate (0.042), so EconML is doing what the lecture describes. One caveat on inference: EconML's own analytic interval for the biased sample is $[0.009, 0.075]$, which excludes zero. It assumes independent properties, while treatment varies by neighbourhood; the cluster bootstrap is twice as wide, so I report it.
+
+\subsection{Step 2: Non-linear Double ML}
+\textbf{Method.} \texttt{NonParamDML}: same residuals as Step 1, but the final stage is a boosted tree. It minimises $\sum_i \tilde D_i^2\,(\tilde Y_i/\tilde D_i-\theta(x_i))^2$, so $\theta(x)$ can take any shape in age and the owner traits (depth 2, 100 trees, at least 200 properties per leaf, to keep the noisy pseudo-outcome $\tilde Y/\tilde D$ from being over-fit).
+
+\textbf{Non-linear DML on the biased sample with $S$: ATE = 0.037, 95\% CI $[-0.037, 0.092]$; on the full sample: 0.034, CI $[-0.017, 0.086]$.}
+\begin{itemize}
+\item \textbf{Same ATE, different CATE.} Linear and non-linear DML differ by 0.005 on the biased sample and by less than 0.001 on the full sample; their bootstrap draws have a correlation of 0.99. They are not the same model, though: the spread of the property-level effect is 0.016 (linear) vs 0.057 (non-linear), and 23\% of the non-linear CATEs are negative vs none of the linear ones. This is expected. Both final stages are fit to the same residuals, and the average of $\theta(x)$ is pinned down by the average of $\tilde Y$ against $\tilde D$; the final stage only decides how that average is spread over properties.
+\item \textbf{Surprising: the sign of the age slope flips.} Linear DML gives $\theta$ falling with age on the biased sample ($-0.0005$ per year) but rising on the full sample ($+0.0010$ per year, in line with Week 8, where the effect sits among owners 55+). The final stage weights each property by $\tilde D^2$. In the biased sample, old owners are almost all Local and young owners almost all Central, so $\tilde D$ is small at both ends of the age distribution and the final stage learns the age profile mostly from middle-aged owners. This is the overlap problem of Week 7 showing up as a loss of information rather than as large weights. The ATE survives because it is an average; the CATE along $S$ is not well identified in a sample selected on $S$.
+\item \textbf{$S$ removed: both DML models give 0.203}, back at $\taunaive$, the same as DR in Week 9. Flexible first stages do not help when the confounder is not among the inputs.
+\end{itemize}
+
+\subsection{Step 3: Cumulative gain (full experimental sample)}
+To rank properties honestly, each property's CATE comes from a model fit on the other four neighbourhood folds. The curve plots $q\cdot\hat\tau(\text{top }q)$, the difference in means among the share $q$ of properties with the highest predicted effect (treatment is random in the full sample). A model that ranks well lies above the straight line of a random ranking.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{figure1_cumulative_gain.pdf}
+\caption{Cumulative gain curves, full experimental sample ($N=5{,}645$). Out-of-fold CATEs, ranked within each of the 5 neighbourhood folds. Dashed: ranking by owner age alone. Dotted: random ranking. Area: integral of (curve $-$ baseline) over $q\in[0.05,1]$.}
+\end{figure}
+
+\begin{table}[H]\centering\small
+\caption{Realised effect by quintile of predicted CATE, full experimental sample (out-of-fold, ranked within fold).}
+\resizebox{\linewidth}{!}{\input{table4_gates.tex}}
+\par\smallskip\footnotesize Effect: OLS of $Y$ on $D$ within the quintile, SE clustered by neighbourhood.
+\end{table}
+
+\textbf{The non-linear model ranks units better, but only at the top, and neither model beats a random ranking over the whole curve} (area $-0.0018$ linear, $-0.0001$ non-linear). The non-linear model's top 20\% has a realised effect of 0.059 (SE 0.047) against 0.005 for the rest, while the linear model's top 20\% has 0.016. The reason is the shape of the effect in age: it peaks at 65--74 and fades after 75 (Week 8, and Figure~2). A linear $\theta$ must keep rising with age, so it puts the oldest owners, mean age 70.5, at the top. The tree captures the hump and puts owners of about 65 there.
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.7\linewidth]{figure2_cate_by_age.pdf}
+\caption{Out-of-fold CATE by owner age, full experimental sample. Dotted line: 55, the legal age for an elderly exemption.}
+\end{figure}
+
+\textbf{A pitfall I ran into.} My first version ranked the raw out-of-fold CATEs across folds, and both curves fell far below the baseline. Each fold has its own model, and a model trained on the other four folds has a low intercept exactly when the held-out fold has a high effect: the fold means of the predicted CATE ranged from $-0.007$ to 0.054, almost exactly in the reverse order of the held-out differences in means ($0.152$ to $-0.135$). The ranking then sorted folds, not properties. Ranking within fold removes this.
+
+\section{The benchmark table (first draft for Project Two)}
+
+\begin{table}[H]\centering\small
+\caption{Benchmark exercise: effect of Local on the probability of exemption.}
+\label{tab:benchmark}
+\resizebox{\linewidth}{!}{\input{table3_benchmark.tex}}
+\par\smallskip\footnotesize\raggedright \emph{Notes:} Row 1 uses the full experimental sample ($N=5{,}645$); rows 2--8 use the Week 6 biased sample ($N=2{,}740$, selected on owner age $S$ with Recipe B, $\gamma=1$). S included: owner age is among the covariates; all rows except 2 and 5 also include $X$ (female, Luluwa, works for the state). Gap $=\hat\tau-\taurct$. $^c$ SE clustered by neighbourhood, CI $=\hat\tau\pm1.96\,$SE. $^b$ Bootstrap 95\% percentile CI resampling neighbourhoods, all models refit in each draw (500 draws for IPW, 200 for DR and DML). Nuisance models for DR and DML: gradient-boosted trees (outcome) and logit (propensity), 5-fold cross-fitting by neighbourhood. The causal forest row will be filled in later.
+\end{table}
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.78\linewidth]{figure3_benchmark.pdf}
+\caption{Table~\ref{tab:benchmark} as a coefficient plot. Blue: biased sample, $S$ included; red: biased sample, $S$ excluded; black: full sample. Shaded: 95\% CI of $\taurct$.}
+\end{figure}
+
+\textbf{Interpretation.} Every estimator that conditions on owner age lands inside the benchmark's 95\% confidence interval $[-0.020, 0.082]$: IPW (0.030), doubly robust (0.039), linear DML (0.042) and non-linear DML (0.037). Two rows are far outside it, the naive estimate (0.200) and doubly robust with $S$ hidden (0.204), and they fail for the same reason: the biased sample was selected on age, age raises both the chance of being Local and the chance of an elderly exemption, and neither row conditions on it. Removing $S$ costs 17 points, while switching between adjustment methods moves the estimate by at most 0.012, less than half of one standard error. The two DML rows sit just above $\taurct$ (gaps +0.011 and +0.006) and on either side of the doubly robust row (+0.008); the three estimators use the same nuisance models and the same folds and differ only in how they combine them, so their differences are noise. On this design the choice of covariates matters far more than the choice of estimator.
+
+\section{Summary of each model}
+
+\subsection{Propensity Score Matching (Week 7, biased sample)}
+\textbf{Results.} One-nearest-neighbour matching on the logit score $\hat e(S,X)$, with replacement: ATE = 0.048 (Abadie--Imbens SE 0.019), ATT = 0.057 (SE 0.026). Matching cut the age imbalance from an SMD of 0.97 to 0.001 (Week 7, Table 1).
+
+\textbf{Interpretation.} Matching removes 90\% of the 17-point selection bias. It relies on unconfoundedness given $S$ and $X$ (true by construction: Recipe B selects on $S$ only) and on overlap. The remaining gap of +0.017 is the largest of the adjusted estimators: a twin is only close in score, and owner ages are heaped at round numbers, so many ties are broken arbitrarily. The ATT is higher because Local owners in the biased sample are older, and the effect is concentrated among older owners.
+
+\subsection{Inverse Probability Weighting (Week 7, biased sample)}
+\begin{figure}[H]\centering
+\includegraphics[width=0.62\linewidth]{figure1_positivity.pdf}
+\caption{Week 7: estimated propensity score, biased sample. Dark bars: Local (up) and Central (down); light bars: after IPW weighting. Dotted lines at 0.05 and 0.95.}
+\end{figure}
+\textbf{Results.} Horvitz--Thompson ATE = 0.033 (bootstrap CI $[-0.031, 0.089]$); Hajek ATE = 0.030 (CI $[-0.029, 0.084]$). Scores run from 0.06 to 0.95, none outside $[0.05, 0.95]$, and the largest weight is 14. The logit recovers $\hat\gamma=1.04$ against the true $\gamma=1$.
+
+\textbf{Interpretation.} IPW removes essentially all the bias. Its key assumption beyond unconfoundedness is a correctly specified propensity model, and here it is: Recipe B makes the true score a logit in $S$, which is exactly the model I fit. This is why IPW is the closest row to the benchmark and why DR and DML cannot improve on it in this design.
+
+\subsection{Meta-learners: S-, T- and X-learner (Week 8, full experimental sample)}
+\begin{table}[H]\centering\small
+\caption{Week 8: ATE and CATE distribution of the meta-learners, full experimental sample ($N=5{,}645$).}
+\resizebox{\linewidth}{!}{\input{../week8/table1_ate.tex}}
+\par\smallskip\footnotesize $^c$ SE clustered by neighbourhood. $^b$ Bootstrap SE and 95\% CI, 200 draws resampling neighbourhoods.
+\end{table}
+\begin{figure}[H]\centering
+\includegraphics[width=0.66\linewidth]{../week8/figure2_cate_by_age.pdf}
+\caption{Week 8: mean CATE by owner age bin vs the experimental difference in means within each bin, full experimental sample.}
+\end{figure}
+\textbf{Results.} ATE: S-learner 0.022, T-learner 0.029, X-learner 0.029 (all CIs contain zero). The effect is about zero for owners under 55 (experiment 0.002) and 0.034 for owners 55 and older, peaking at 65--74.
+
+\textbf{Interpretation.} With a randomised $D$, the meta-learners need no adjustment for the ATE; their value is the CATE. The S-learner shrinks the effect toward zero because a regularised tree rarely splits on $D$ when its effect is small; the X-learner is my preferred learner. For the research question, the extra exemptions under chiefs go to owners who are legally eligible as elderly, which points to \emph{justified} rather than discretionary exemptions. These CATEs were in-sample; the DML gain curves above repeat the exercise out of sample and confirm that only a non-linear model in age picks up the pattern.
+
+\subsection{Doubly Robust (Week 9, biased and full samples)}
+\begin{figure}[H]\centering
+\includegraphics[width=0.85\linewidth]{figure1_overlap.pdf}
+\caption{Week 9: cross-fitted propensity scores, biased sample. (a) $S$ and $X$; (b) $S$ removed.}
+\end{figure}
+\textbf{Results.} \texttt{LinearDRLearner} (GBR outcome model, logit propensity, 5 grouped folds): 0.039, CI $[-0.041, 0.092]$, on the biased sample; 0.034 on the full sample. Four DR learners and a random-forest nuisance swap all give 0.039--0.040. With $S$ removed: 0.204.
+
+\textbf{Interpretation.} DR is consistent if either the outcome or the propensity model is right. Here both are close to right (the outcome model alone gives 0.029), so DR matches IPW but does not beat it. The $S$-removed run is the key lesson: overlap even looks \emph{better} without $S$ (panel b), so no diagnostic warns that a confounder is missing. Double robustness is about functional form, not about unconfoundedness.
+
+\subsection{Double ML (Week 10, biased and full samples)}
+\textbf{Results.} Linear DML 0.042 and non-linear DML 0.037 on the biased sample with $S$; 0.034 for both on the full sample; 0.203 with $S$ removed (Table~2). Non-linear DML ranks properties better at the top of the predicted-effect distribution (Figure~1).
+
+\textbf{Interpretation.} DML needs unconfoundedness, overlap, and nuisance models that converge fast enough; cross-fitting removes the over-fitting bias that plugging ML predictions into a regression would create. For the ATE it agrees with DR and IPW. Its added value in this project is the CATE: the non-linear final stage recovers the hump in age that a linear $\theta(x)$ misses, which matters for my question because the hump sits right above the legal threshold of 55.
+
+\subsection{Null and unexpected results}
+\begin{itemize}
+\item \textbf{The main effect is a null in every model.} All adjusted estimates are 0.03--0.04 with 95\% CIs that include zero. This is a power problem, not a failure of the methods. Treatment was assigned to 202 neighbourhoods, and exemptions are correlated within a neighbourhood, so the cluster SE is about 0.026; the minimum detectable effect at 80\% power is about $2.8\times0.026\approx0.07$, twice the point estimate. A 3-point rise on a 29\% base may be real but cannot be told apart from zero with this design.
+\item \textbf{Weak heterogeneity.} The gain curves stay close to the random baseline, and the quintile effects have SEs of 0.03--0.05. The covariates (age plus three binary traits) carry little information about who responds, apart from the age pattern. A causal forest is unlikely to change this unless I add better moderators.
+\item \textbf{Unexpected: DR and DML did not beat IPW.} This is a feature of the design. The selection rule is exactly a logit in $S$, so the simplest estimator is already correctly specified. A harder test, which I plan for Project Two, is to select on a non-linear function of age and fit a misspecified logit; DR and DML should then pull ahead.
+\item \textbf{Unexpected: the linear CATE slope in age flips sign on the biased sample.} As explained in Step 2, selection on $S$ removes the variation in $D$ at the extremes of age, so the CATE along $S$ is poorly identified even when the ATE is not.
+\end{itemize}
+
+\section{Toward Project Two}
+\begin{itemize}
+\item The benchmark table (Table~\ref{tab:benchmark}) is produced as \LaTeX{} by \texttt{02\_week10\_dml.py} and will go unchanged into the Benchmark Exercise subsection, placed before the heterogeneity results; the causal forest row is reserved.
+\item The \texttt{Week10} folder reruns every step from the raw data with one command (\texttt{00\_master.py}, about 45 minutes on 2 cores), so all numbers in Project Two will come from one pipeline. Seed 1465 throughout; package versions pinned in \texttt{requirements.txt}.
+\item Next: causal forest on the biased and full samples; a formal heterogeneity test (BLP / GATES) on the full sample; the discretionary-exemption outcome (exemptions for owners under 55) to answer the favours question directly.
+\end{itemize}
+
+\end{document}
