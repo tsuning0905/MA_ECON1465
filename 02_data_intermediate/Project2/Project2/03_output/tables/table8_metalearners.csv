@@ -1,0 +1,13 @@
+Learner,ATE,(SE),95% CI,SD,P5,P95,Share <0
+Experimental benchmark tau_RCT (Table 7),0.026,,,,,,
+S-learner,0.018,(0.014),"[-0.002,\ 0.051]",0.009,0.006,0.036,0.00
+T-learner,0.037,(0.019),"[-0.001,\ 0.072]",0.060,-0.050,0.150,0.23
+X-learner,0.036,(0.019),"[-0.002,\ 0.071]",0.043,-0.022,0.116,0.15
+Mean CATE by subgroup (experimental OLS estimate in the first column),,,,,,,
+,OLS,(SE),S,T,X,,
+"  Owner under 55 (N = 2,940)",0.028**,(0.012),0.016,0.023,0.026,,
+"  Owner 55 or older (N = 3,222)",0.019,(0.028),0.019,0.050,0.046,,
+"  Owner male (N = 4,567)",0.025,(0.021),0.018,0.034,0.034,,
+"  Owner female (N = 1,595)",0.017,(0.027),0.017,0.046,0.045,,
+"  Not co-ethnic with chief (N = 1,564)",0.019,(0.037),0.017,0.044,0.039,,
+"  Co-ethnic with chief (N = 3,750)",0.027,(0.021),0.018,0.038,0.039,,

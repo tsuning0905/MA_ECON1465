@@ -1,0 +1,27 @@
+\begin{table}[!htbp]\centering\footnotesize
+\caption{Benchmark Exercise: balance before and after weighting, and the Recipe B check}\label{tab:recipeB}
+\begin{threeparttable}
+\begin{tabular}{lccccc}
+\toprule
+Covariate & SMD, full & Central & Local & SMD, raw & SMD, IPW \\
+\midrule
+Owner age ($S$) & -0.006 & 49.504 & 61.829 & 0.906 & -0.053 \\
+Owner female & -0.060 & 0.220 & 0.279 & 0.137 & 0.009 \\
+Owner Luluwa & 0.069 & 0.764 & 0.790 & 0.065 & 0.022 \\
+Owner works for state & 0.000 & 0.146 & 0.154 & 0.021 & -0.015 \\
+Relative works for state & -0.027 & 0.234 & 0.225 & -0.023 & 0.015 \\
+Owner employed & 0.032 & 0.768 & 0.629 & -0.314 & 0.018 \\
+Good walls & -0.144 & 0.722 & 0.652 & -0.154 & 0.025 \\
+Co-ethnic with chief & 0.101 & 0.685 & 0.714 & 0.069 & 0.023 \\
+Log predicted value & -0.338 & 6.807 & 6.536 & -0.247 & 0.047 \\
+Distance to centre & -0.132 & 3.296 & 3.004 & -0.216 & -0.012 \\
+\midrule
+Logit of $D$ on standardized $S$, biased sample: slope (SE) &  &  &  & 0.961 & (0.059) \\
+\hspace{1em}True slope $\gamma$; true intercept $\mathrm{logit}(\pi)$ &  &  &  & 1.000 & -0.001 \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}[flushleft]\scriptsize
+\item \textit{Notes:} SMD: standardized mean difference (Local $-$ Central) / pooled SD. Column 2: full experimental sample. Columns 3--5: biased sample, raw means; column 6: after normalized inverse-probability weighting with the logit propensity score of Table 7. The bottom rows check that the propensity model recovers the selection rule: by Bayes' rule Recipe B implies $\mathrm{logit}\Pr(D=1\mid S, \text{kept}) = \mathrm{logit}(\pi) + \gamma S$, with $\pi$ the Local share of the full sample; SE clustered by neighbourhood.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}

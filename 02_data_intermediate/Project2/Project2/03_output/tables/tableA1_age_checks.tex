@@ -1,0 +1,35 @@
+\begin{table}[!htbp]\centering\scriptsize
+\caption{Is owner age misreported or selected around the legal age of 55?}\label{tab:agecheck}
+\begin{threeparttable}
+\begin{tabular}{lcccc}
+\toprule
+ & All & Central & Local & Local $-$ Central \\
+\midrule
+\multicolumn{5}{l}{\textit{Panel A. Age heaping (exact ages): count at age $k$ / mean count at $k\pm1$, $k\pm2$}} \\
+\hspace{1em}Age 45 & 2.00 & 1.93 & 2.07 &  \\
+\hspace{1em}Age 50 & 2.64 & 2.33 & 3.08 &  \\
+\hspace{1em}Age 55 & 1.69 & 1.79 & 1.61 &  \\
+\hspace{1em}Age 60 & 2.73 & 2.87 & 2.60 &  \\
+\hspace{1em}Age 65 & 1.79 & 1.61 & 1.95 &  \\
+\midrule
+\multicolumn{5}{l}{\textit{Panel B. Bunching just above 55 (exact ages 52--57)}} \\
+\hspace{1em}Share aged 55--57 & 0.550 & 0.563 & 0.538 & $-0.044$ $(0.064)$ \\
+\hspace{1em}Band answers: 55--59 band / 50--54 band & 0.66 & 0.68 & 0.65 &  \\
+\midrule
+\multicolumn{5}{l}{\textit{Panel C. 2017 household baseline (before randomization)}} \\
+\hspace{1em}Mean age, property owners & 51.9 &  &  &  \\
+\hspace{1em}Mean age, renters and their family & 38.2 &  &  &  \\
+\hspace{1em}Share of owners aged 55 or older & 0.453 &  &  &  \\
+\hspace{1em}Linked owners (N = 384): midline $-$ baseline age (years) & 5.58 & 4.92 & 6.18 & $1.92$ $(2.46)$ \\
+\hspace{1em}Linked owners: under 55 at baseline, 55+ at midline & 0.193 & 0.163 & 0.220 & $0.050$ $(0.049)$ \\
+\midrule
+\multicolumn{5}{l}{\textit{Panel D. Timing}} \\
+\hspace{1em}Days from registration to midline interview (median) & 102 & 107 & 97 &  \\
+\hspace{1em}Share interviewed after the registration visit & 1.000 &  &  &  \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}[flushleft]\scriptsize
+\item \textit{Notes:} Owner-linked sample unless stated. Panel A: a value of 1 means no heaping at age $k$; values near 2 are usual at multiples of five. Panel B: the regression of an indicator for age 55--57 on Local, within exact ages 52--57, with stratum fixed effects and SEs clustered by neighbourhood; a positive coefficient would mean that owners in Local neighbourhoods report ages just above the cut-off more often. Band answers are coded at mid-points 52.5 and 57.5. Panel C uses the 2017 household baseline (\texttt{baseline\_noPII}, status = owner or renter), collected before randomization; linked owners are baseline owners whose compound code matches a property in the owner-linked sample. Panel D uses the dates of the registration visit and the midline interview. $^{*}p<0.1$, $^{**}p<0.05$, $^{***}p<0.01$.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}

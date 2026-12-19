@@ -1,0 +1,11 @@
+Estimator,Estimate,95% CI,CI width,Gap to tau_RCT,Sample,S incl.
+"Benchmark tau_RCT: OLS of Y on D, S, X",0.026,"[-0.021,\ 0.086]",0.107,-,Full,Yes
+"Naive: OLS of Y on D, X",0.126,"[0.060,\ 0.197]",0.138,+0.099,Biased,No
+"IPW, normalized weights (logit on S, X)",0.005,"[-0.047,\ 0.068]",0.115,-0.021,Biased,Yes
+"Doubly robust, AIPW (boosted-tree outcome, logit)",-0.025,"[-0.097,\ 0.046]",0.143,-0.052,Biased,Yes
+"Doubly robust, AIPW (random-forest outcome, logit)",-0.025,"[-0.096,\ 0.047]",0.142,-0.051,Biased,Yes
+Linear DML (partially linear model),-0.001,"[-0.045,\ 0.043]",0.087,-0.027,Biased,Yes
+Non-linear DML (\textttNonParamDML),-0.001,"[-0.037,\ 0.052]",0.089,-0.028,Biased,Yes
+"Causal forest, ATE",-0.021,"[-0.090,\ 0.048]",0.138,-0.047,Biased,Yes
+"DoWhy, back-door on S (linear regression)",0.020,"[-0.027,\ 0.067]",0.093,-0.006,Biased,Yes
+"IPW, normalized weights, S hidden",0.109,"[0.053,\ 0.166]",0.114,+0.083,Biased,No

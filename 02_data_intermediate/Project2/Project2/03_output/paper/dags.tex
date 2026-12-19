@@ -1,0 +1,76 @@
+% Figure 2: causal graphs, drawn in TikZ (input by main.tex). Explicit coordinates (cm).
+\begin{figure}[!htbp]\centering
+\tikzset{v/.style={draw, rounded corners=2pt, align=center, font=\scriptsize, inner sep=3pt, minimum height=0.55cm},
+         t/.style={v, line width=1pt}, u/.style={v, dashed}, a/.style={-{Stealth[length=4pt]}, thin},
+         b/.style={-{Stealth[length=4pt]}, line width=0.9pt, red!70!black}, d/.style={dotted, thick}}
+\begin{subfigure}[t]{0.48\textwidth}\centering
+\begin{tikzpicture}
+\node[v] (coin) at (0,1.2) {Coin flip};
+\node[v] (str) at (0,0) {Stratum};
+\node[t] (D) at (2.2,0.6) {Local ($D$)};
+\node[t] (Y) at (5.2,0.6) {Old-age\\exemption ($Y$)};
+\node[v] (X) at (2.5,-1.15) {Owner traits $S$, $X$\\(age, sex, tribe, job, wealth)};
+\node[u] (W) at (5.6,-1.15) {Widowed};
+\draw[a] (coin) -- (D); \draw[a] (str) -- (D); \draw[a] (str.east) .. controls (2.4,-0.25) .. (Y.south west);
+\draw[a, line width=1pt] (D) -- (Y); \draw[a] (X) -- (Y); \draw[a] (X) -- (W); \draw[a] (W) -- (Y);
+\end{tikzpicture}
+\caption{The experiment: $D$ is randomized within strata}
+\end{subfigure}\hfill
+\begin{subfigure}[t]{0.48\textwidth}\centering
+\begin{tikzpicture}
+\node[v] (str) at (0,0) {Stratum};
+\node[t] (D) at (2.0,0) {Local ($D$)};
+\node[t] (Y) at (5.0,0) {Old-age\\exemption ($Y$)};
+\node[v] (S) at (3.5,1.3) {Owner age $S$};
+\node[v] (X) at (5.0,-1.3) {$X$, house type, period};
+\draw[a] (str) -- (D);
+\draw[b] (S) -- node[left, font=\tiny, black]{Recipe B\ } (D); \draw[b] (S) -- (Y);
+\draw[a, line width=1pt] (D) -- (Y); \draw[a] (X) -- (Y);
+\end{tikzpicture}
+\caption{The biased sample: selection on $S$ opens $D\leftarrow S\rightarrow Y$}
+\end{subfigure}\\[10pt]
+\begin{subfigure}[t]{0.40\textwidth}\centering
+\begin{tikzpicture}
+\node[t] (D) at (0,0) {Local ($D$)};
+\node[t] (Y) at (3.4,0) {Old-age\\exemption ($Y$)};
+\node[v] (S) at (1.7,1.3) {Owner age $S$};
+\node[v, double, double distance=1pt] (R) at (1.7,-1.3) {Owner-linked\\sample ($R$)};
+\draw[a] (S) -- (Y); \draw[a] (S) -- (R); \draw[a] (D) -- (R);
+\draw[a, line width=1pt] (D) -- (Y);
+\end{tikzpicture}
+\caption{Selection: conditioning on $R$ links $D$ and $S$}
+\end{subfigure}\hfill
+\begin{subfigure}[t]{0.58\textwidth}\centering
+\begin{tikzpicture}
+\node[t] (D) at (0,0.4) {Local ($D$)};
+\node[v] (M) at (2.4,0.4) {Chief's knowledge\\and discretion};
+\node[t] (E) at (4.9,1.0) {Exempt? ($E$)};
+\node[t] (L) at (4.9,-0.2) {Reason ($L$)};
+\node[v, double, double distance=1pt] (Y) at (6.9,0.4) {$Y = E\,\times$\\$\mathbf{1}[L=\text{old}]$};
+\node[v] (C) at (0,1.8) {Endline co-ethnic\\bias question};
+\node[u] (U) at (2.6,1.8) {Personal tie\\to chief};
+\draw[a] (D) -- (M); \draw[a] (M) -- (E); \draw[a] (M) -- (L);
+\draw[d] (E) -- (Y); \draw[d] (L) -- (Y);
+\draw[a] (D) -- (C); \draw[a] (U) -- (C); \draw[a] (U) -- (E);
+\end{tikzpicture}
+\caption{The collector's two decisions, and a collider}
+\end{subfigure}\\[8pt]
+\begin{subfigure}[t]{\textwidth}\centering\scriptsize
+\begin{tabular}{lp{4.2cm}p{3.0cm}p{6.0cm}}
+\toprule
+Graph & Path & Status & Estimation choice \\
+\midrule
+(a) & $D\leftarrow\text{stratum}\rightarrow Y$ & closed by stratum FE & Eq.~\eqref{eq:ate} with fixed effects only (Table~\ref{tab:ate}, Panel A) \\
+(b) & $D\leftarrow S\rightarrow Y$ & opened by Recipe B & Back-door adjustment for $S$; DoWhy estimand $E[Y\mid D,S]$ (Table~\ref{tab:benchmark}) \\
+(c) & $D\rightarrow R\leftarrow S\rightarrow Y$ & opened by selecting $R$ & Age and sex controls (Table~\ref{tab:ate}, Panel B); sample without $R$ (Table~\ref{tab:robust}, row 13) \\
+(d) & $D\rightarrow\text{discretion}\rightarrow E, L$ & mechanism, left open & Never control for $L$; estimate each reason separately \\
+(d) & $D\rightarrow C\leftarrow U\rightarrow E$ & collider, closed & Co-ethnicity from the pre-randomization survey \\
+\bottomrule
+\end{tabular}
+\caption{Paths and the estimation choice each implies}
+\end{subfigure}
+\caption{Causal graphs. Bold nodes are the treatment and the outcome; double-framed nodes are conditioned on by
+construction; dashed nodes are unobserved; red arrows are the back-door path built into the Benchmark Exercise. In (d) the
+outcome is defined by the collector's two decisions, so it is linked to them by dotted lines, not arrows. Panel (e) lists the path each graph is
+about and the estimation choice it implies.}\label{fig:dags}
+\end{figure}
