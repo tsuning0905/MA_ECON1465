@@ -1,0 +1,18 @@
+Source / variable,Produced by / definition,When,N or source
+Panel A. Data sources,,,
+Randomization,Research team; neighbourhoods assigned within strata (best of 100 draws),Before the 2018 campaign,221 nbhds
+Chief survey,Research enumerators interview each neighbourhood chief; used for randomization,Dec 2017-May 2018,221 chiefs
+Household baseline,Research enumerators; owners and renters,Jul-Dec 2017,used in Table A1
+Property register,The collector (state agent or chief) on a tablet at the door; records exemption and its reason when assessing the liability,Jun 2018-Dec 2018,"28,872 props."
+Tax receipts,Collector's handheld printer issues an official receipt on payment; totals matched to the government account at the end of the campaign,Jun 2018-Jan 2019,"2,307 paid"
+Midline survey,"Independent research enumerators, not the collector; owner's age, sex, tribe, job, and the enumerator's own exemption call",Nov 2018-Feb 2019^a,"22,549 props."
+Panel B. Variables,,,
+D: Local,"1 if the neighbourhood was assigned to chief collection (tmt = 2), 0 if to state agents (tmt = 1)",Randomization,Before campaign
+Y: exempt,1 if the collector registered the property as exempt,Register,Registration visit
+Y: exempt by reason,1 if exempt and the stated reason is old age / widow / other,Register,Registration visit
+"Y: old age, <55","1 if exempt for old age and owner age < 55 (cut-offs 50, 60, 65 in robustness)",Register x midline,Both
+Y: no basis,"1 if exempt, owner a man under 55, and reason not pension or disability",Register x midline,Both
+Owner age,"Self- or household-reported age; 38% give a five-year band, coded at its mid-point",Midline,After registration^a
+"Owner sex, tribe, job",Female; Luluwa; works for the state; relative works for the state; employed,Midline,After registration^a
+Co-ethnic,1 if the owner's tribe equals the chief's tribe,Midline + chief survey,Chief: before rand.
+"House band, wealth",Wall quality; log predicted property value; distance to the centre,Register; authors' ML values,Registration

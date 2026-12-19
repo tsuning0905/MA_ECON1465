@@ -1,0 +1,372 @@
+\documentclass[11pt]{article}
+% ---------------------------------------------------------------------------
+% Final Project (Project Two), ECO1465 Applied Causal Machine Learning, Fall 2026
+% Compiled by 00_master/00_master.py (or: cd 03_output/paper && pdflatex main && bibtex-free, run twice).
+% Tables are \input from ../tables, figures from ../figures; every number in a table comes from code.
+% ---------------------------------------------------------------------------
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\renewcommand{\ttdefault}{pcr}
+\usepackage{amsmath,amssymb,booktabs,threeparttable,graphicx,float,caption,subcaption,setspace}
+\usepackage[section]{placeins}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\usepackage[authoryear,round]{natbib}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\parskip}{3pt}
+\graphicspath{{../figures/}}
+\newcommand{\tabpath}{../tables}
+\setstretch{1.08}
+\newcommand{\taurct}{\hat{\tau}_{\text{RCT}}}
+
+\begin{document}
+
+\begin{center}
+{\Large\textbf{Do Local Chiefs Grant More Discretionary Tax Exemptions?\\[2pt]
+Evidence from a Randomized Tax Collection Experiment in Kananga, D.R.\ Congo}}\\[8pt]
+\textbf{Name:} Tsu Ning Tsao \qquad \textbf{Student Number:} 1012713137\\[2pt]
+{\small ECO1465 Final Project, December 2026}
+\end{center}
+
+\begin{abstract}
+\noindent When a state hands tax collection to local elites, it gains their information but also gives them discretion they could use against the state. I use the randomized 2018 property-tax campaign in Kananga \citep{balan2022} to measure that cost. Chiefs who collect the tax exempt the same share of owners as state agents. What changes is the reason they write on the form: more ``old age'' and fewer ``widow''. Below the legal age of 55 this is a pure change of label: the old-age label rises and the widow label falls by the same amount, so about two owners in every 100 under 55 carry an improper old-age exemption without any more owners being exempted. Above 55, chiefs add exemptions that the law allows. Co-ethnic owners do not gain. The improper exemptions cost about \$2 of expected revenue per 1,000 properties, against the \$38--53 that chiefs add. A benchmark exercise that breaks the randomization on purpose shows that the machine-learning estimators used for these heterogeneity results remove all the bias from the confounder they see, and none from the one they do not. Chiefs bend the paperwork; they do not drain the tax base.
+\end{abstract}
+
+% ===========================================================================
+\section{Introduction}\label{sec:intro}
+% ===========================================================================
+
+A state collects taxes through agents, and whether those agents are honest decides how much of what is owed reaches the state. Low-income states often have few reliable agents of their own, and they increasingly delegate collection to local elites who already know the tax base \citep{besley2009,besley2014,gadenne2014}. The benefit of delegation is now measured: in a randomized experiment in the D.R.\ Congo, neighbourhood chiefs raised property-tax compliance by 2.3 percentage points over state agents \citep{balan2022}. The cost is not. Chiefs also gain discretion, and they can use it to favour kin, co-ethnics and clients at the state's expense \citep{acemoglu2014,anderson2015}. This paper measures that cost on the margin where it is hardest for the state to see.
+
+That margin is the tax exemption. At the door, the collector decides whether a property is exempt and writes down why. An exemption leaves no cash trail, so it cannot be caught by matching receipts to deposits, the kind of paper trail that makes evasion visible elsewhere \citep{kleven2011,pomeranz2015}. It is also cheap for the collector: collectors kept 30\% of the revenue they deposited \citep{balan2022,bergeron2024}, so an exemption costs only the commission on a property that, in state-run neighbourhoods, pays about one time in ten. An exemption is therefore a low-cost favour, and the place where a dishonest agent would most likely hurt the state.
+
+The research question is whether replacing state collectors with neighbourhood chiefs increases exemptions that have no legal basis, and for which owners. Congolese law exempts owners aged 55 or older, widows and the disabled. Each exemption carries a stated reason, and an independent survey records the owner's age and sex, so each exemption can be checked against the law. I call an exemption discretionary when its reason contradicts the owner's traits: an ``old-age'' exemption for an owner under 55, or a ``widow'' exemption for a man. The legal basis matters beyond this paper. A count of exemptions cannot separate chiefs who know better who is eligible from chiefs who trade favours, since both raise the count; only the second produces exemptions whose reason is false. Comparing the reason with the owner's traits is also an audit the tax ministry could run on paper, without sending anyone to watch the chief, and my estimates say how much such an audit would catch.
+
+The question draws on three literatures. The first compares local leaders with formal rules for allocating state resources. In Indonesia, community targeting of transfers mislabelled about ten percentage points more households than a proxy-means test, but showed no elite capture and raised satisfaction \citep{alatas2012}. In Malawi, chiefs who allocated subsidies made more targeting errors than a formula (about 15\% against 10\%) and favoured their relatives \citep{basurto2020}. These studies judge local agents by who receives the benefit; none checks whether each decision had a legal basis. The second literature measures discretion among public officials. Raising the audit probability on Indonesian village roads from 4\% to 100\% cut missing expenditure by about eight percentage points \citep{olken2007}, and performance pay for Punjabi property-tax collectors raised revenue but also the bribes owners reported \citep{khan2016}. This work measures leakage in cash; discretion exercised through a legal form is rarely quantified. The third literature asks whether officials favour their own group. Kenyan districts sharing the president's ethnicity received about twice the road spending under autocracy \citep{burgess2015}, while Indian borrowers who shared the loan officer's religion or caste got more credit and defaulted less, which points to information rather than favouritism \citep{fisman2017}.
+
+\citet{balan2022} speak to all three. They find that chiefs exempt more properties (3.9 points), almost entirely through more senior exemptions, that enumerators do not judge chiefs' exemptions to be wrong more often, and that exemptions do not rise more for co-ethnics; they read this as chiefs applying the rules more faithfully. Their test asks whether a property should be exempt, not whether the reason given is true. My first contribution is that check, which reveals a pattern their test cannot see: chiefs write ``old age'' for some owners who are too young, and ``widow'' less often for the same young owners. My second is to estimate for whom chief collection changes exemptions with meta learners, double machine learning and causal forests \citep{kunzel2019,chernozhukov2018dml,wager2018,athey2019}, and to validate these estimators first on a sample where I break the randomization on purpose and know the answer, in the spirit of \citet{lalonde1986}.
+
+Identification comes from the experiment: neighbourhoods were randomly assigned to chief (Local) or state (Central) collection within strata. Two assumptions need work, selection into the sample with owner data and spillovers between neighbourhoods, and I show evidence on both. In the owner-linked sample, chiefs raise old-age exemptions by 4.8 points and lower widow exemptions by 2.7 points, so total exemptions do not change significantly. Old-age exemptions for owners under 55 rise by 1.1 points (from 1.4\% to 2.5\%, randomization-inference $p=0.009$). The causal forest locates the change: below 55, the old-age label rises by 2.3 points and the widow label falls by 2.6, a relabelling that leaves the exemption rate unchanged, while above 55 chiefs add legal exemptions. No method finds larger effects for co-ethnics. The improper exemptions cost about \$2 of expected revenue per 1,000 properties, against \$38--53 that chiefs add. The main limits are that owner age is reported after the exemption was recorded and that the estimates apply to properties with a recorded decision and an interviewed owner. Section~\ref{sec:data} describes the setting and data, Section~\ref{sec:design} the identification and models, Section~\ref{sec:results} the results, Section~\ref{sec:discussion} discusses them and Section~\ref{sec:conc} concludes.
+
+% ===========================================================================
+\section{Setting and Data}\label{sec:data}
+% ===========================================================================
+
+\subsection{The exemption rules and the collector's discretion}
+
+Kananga's property tax is a flat annual fee: 3,000 Congolese francs (CF, about \$2) for properties of non-durable materials and 13,200 CF for durable ones. The law exempts state property; schools, churches and charities; properties owned by persons aged 55 or older, widows or disabled people; and houses under construction \citep[fn.~24]{balan2022}. The notes to the authors' online Table A9 describe the senior category as ``65+'' instead; their code uses only the reason the collector wrote and the training materials are not in the replication package, so I use the legal 55 and report cut-offs of 50, 60 and 65.
+
+The discretion comes from how exemptions are granted. The collector, a state agent or a chief depending on the arm, records the exemption and its reason during the registration visit. Nothing in the paper says that owners had to prove their age, and age is hard to check here: 38\% of owners' ages in the survey are given only as a five-year band. Independent enumerators later recorded their own view of whether each property should be exempt, but collectors did not know which properties would be checked. ``Old age'' is therefore the easiest reason to stretch, and a ``widow'' exemption for a woman cannot be checked at all, because widowhood is not recorded.
+
+\subsection{Data sources, timing and samples}
+
+Table~\ref{tab:sources} lists each source, who produced it, and when each variable is observed. The data come from the replication package of \citet{balan2022}. Of the city's 356 neighbourhoods I use the 221 assigned to Central (110) or Local (111). The property register is filled in by the collector at the registration visit (June--December 2018). The tax receipts are printed by the collector's handheld device when an owner pays, and their total was matched to the government account at the end of the campaign. The midline survey was run by the research team's enumerators, not by collectors. Timing matters: every owner in my sample was interviewed after the registration visit (median 102 days later), so owner traits are measured after treatment. Sex and tribe cannot respond to the collector; reported age could, if owners learned that age brings an exemption, which Section~\ref{sec:age} tests.
+
+\input{\tabpath/table1_data_sources.tex}
+
+The unit is the property and the treatment $D$ is $\text{Local}_j=1$ if neighbourhood $j$ was assigned to chief collection. The outcomes are 0/1 indicators for being exempt, for each stated reason, and for discretionary exemptions, plus a reason-free ``no basis'' indicator for any exemption of a man under 55 who is not exempted as a pensioner or disabled. The selection variable of the benchmark exercise, $S$, is owner age. The covariates $X$ are the owner's sex, Luluwa tribe, own and relative state job, employment, wall quality, log predicted property value, distance to the centre, and co-ethnicity with the chief, which compares the owner's tribe with the chief's tribe from the survey held before randomization, so it is defined in both arms. Of 28,872 properties, 14,381 have a recorded exemption decision and 6,282 of these also have the owner's age and sex: this owner-linked sample (204 neighbourhoods; 6,162 properties in 197 neighbourhoods once campaign-period fixed effects are defined) is the full experimental sample for everything in this paper except the benchmark exercise.
+
+\subsection{Summary statistics}
+
+\input{\tabpath/table2_sumstats.tex}
+
+Table~\ref{tab:sumstats} reports means and, in brackets, standard deviations by arm. Exemptions are the largest margin of discretion collectors have: 28.6\% of registered properties are exempt, almost all for old age (14.3\%) or widowhood (11.4\%), against 8\% of properties that pay and 1.4\% that report a bribe. Local neighbourhoods exempt more (31.0\% against 26.4\%), and the gap is almost all old age. Panel B shows the new fact: among owner-linked properties, old-age exemptions for owners under 55 are 1.4\% in Central and 2.6\% in Local, widow exemptions for male owners go the other way (2.6\% against 1.5\%), and the reason-free measure barely moves (2.7\% against 3.0\%). Local owners are also less often female (0.246 against 0.272) and more often co-ethnic with the chief (0.736 against 0.679), gaps I return to in Section~\ref{sec:balance}. Panel C splits owners at the legal age, and it previews the heterogeneity results. Among owners under 55, the exemption rate is nearly the same in the two arms (10.6\% against 11.5\%), but old-age exemptions double (2.9\% to 5.5\%) and widow exemptions fall (6.9\% to 4.6\%). Among owners 55 or older, old-age exemptions also rise (22.4\% to 28.5\%), legally, while widow exemptions fall less.
+
+\subsection{Why is the average owner 55?}\label{sec:age}
+
+The average owner in the owner-linked sample is 55.7 years old in both arms, right at the legal threshold. Table~\ref{tab:agecheck} in the Appendix tests three explanations. First, owners are old: in the 2017 household baseline, collected before randomization, owners average 51.9 years and renters 38.2, and 45\% of owners are already 55 or older. Second, owners may overstate their age to qualify. If so, exact ages should pile up just above 55, more so where chiefs collect. They do not: heaping at 55 (1.7 times its neighbours) is weaker than at 45, 50 or 60 (2.0 to 2.7), the usual rounding to multiples of five; the share aged 55--57 among those aged 52--57 is 4.4 points \emph{lower} in Local (SE 6.4); and for 384 owners who also appear in the baseline, the share who move from below 55 to above it is 5.0 points higher in Local (SE 4.9), not significant but in the direction of more upward reporting. Third, the sample is selected: the full midline sample averages 54.3 years, so requiring a recorded decision and an interviewed owner adds about a year and a half. A false report that differs by arm would move the discretionary measure without any change in chiefs' behaviour; the evidence does not show one but cannot rule out a small one, which is why the robustness checks drop banded ages.
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\textwidth]{fig1_exempt_by_age.pdf}
+\caption{Owner age and exemptions by arm. (a) Owners are spread across all ages, with heaping at multiples of five and no spike just above 55 in either arm. (b)--(d) Exemption rates are flat below 50 and rise after 55 in both arms; Local exceeds Central mainly in old-age exemptions (c), while Local widow exemptions are lower (d). Owner-linked sample; (a) uses the 3,874 owners who gave an exact age, (b)--(d) all 6,282 owners. Every age bin has at least 94 owners per arm. Bars: 95\% confidence intervals; dashed line: the legal age of 55.}\label{fig:age}
+\end{figure}
+
+Figure~\ref{fig:age} shows the same patterns by age. Collectors in both arms follow the age rule for the decision to exempt: exemption rates are about 10\% below 50 and rise steeply after 55, with the two arms nearly identical (panel b). Panels (c) and (d) show why the reason-based measure moves anyway: below 55, Local old-age exemptions sit above the Central line while Local widow exemptions sit below it.
+
+Three data limitations matter. The exemption decision is missing for half of the properties, with recorded shares from 2\% to 100\% across neighbourhoods, which points to collectors' data-entry habits; the recording rate does not differ by arm (Table~\ref{tab:balance}, Panel C). Owner age is reported after treatment and often as a band. Widowhood is not observed, so ``widow, male'' is a lower bound on improper widow exemptions.
+
+% ===========================================================================
+\section{Identification and Models}\label{sec:design}
+% ===========================================================================
+
+\subsection{Estimand}
+
+For property $i$ in neighbourhood $j$ of stratum $s$, I estimate
+\begin{equation}\label{eq:ate}
+Y_{ij} = \alpha + \beta\, \text{Local}_j + X_i'\theta + \gamma_{s(j)} + \mu_{h(i)} + \tau_{t(j)} + \varepsilon_{ij},
+\end{equation}
+where $\gamma_s$ are randomization-stratum, $\mu_h$ house-type and $\tau_t$ two-month campaign-period fixed effects, as in Table A9 of \citet{balan2022}, and standard errors are clustered by neighbourhood, the level of randomization. Panel A of the main table omits $X_i$; Panel B adds it. Because $\text{Local}_j$ is randomly assigned within strata and compliance with assignment was complete, $\beta$ is the average effect of chief collection on the probability of a given exemption. The target population is the owner-linked sample, not all properties in Kananga. The coefficient on Local in Panel B, with $Y$ = old-age exemption and a neighbourhood-bootstrap confidence interval, is the experimental benchmark $\taurct$ of the benchmark exercise.
+
+\subsection{Randomization, attrition and SUTVA}\label{sec:balance}
+
+\input{\tabpath/table3_balance.tex}
+
+Table~\ref{tab:balance} tests balance in two samples. In the 22,549 properties matched to the midline survey, Local and Central owners have the same age, sex, tribe, employment and housing; only distance to the centre differs (+0.17 km), and the joint test does not reject at 5\% ($p=0.08$). In the owner-linked sample, by contrast, Local owners are 1.3 years older, 4.3 points less often female and 8.9 points more often co-ethnic with the chief, and the joint test rejects ($p<0.01$). Because the same traits are balanced in the larger sample, the imbalance comes from which properties have both a recorded decision and an interviewed owner. It is a selection problem, not a failure of randomization, and I address it with owner controls, post-double-selection Lasso and a sample that does not require a recorded decision. Panel C shows attrition by arm: the share of properties with a recorded decision is 3.1 points lower in Local ($p=0.41$), the midline match rate is the same ($p=0.46$), the share of registered properties in the owner-linked sample is 5.6 points higher in Local ($p=0.18$), and age bands are used equally ($p=0.34$). Compliance was complete: every Local neighbourhood was collected by its chief.
+
+SUTVA requires that a property's exemption depends only on its own neighbourhood's collector. Spillovers are plausible, since chiefs of adjacent neighbourhoods talk. Local and Central neighbourhoods are interleaved, and 185 of 868 borders separate a Local from a Central neighbourhood, so the share of a neighbourhood's neighbours that are Local varies at random. This share has no effect on any exemption outcome (all $p>0.24$) and adding it leaves the Local coefficients unchanged (Appendix Table~\ref{tab:spill} and Figure~\ref{fig:network}).
+
+\subsection{Causal graphs}\label{sec:dags}
+
+\input{dags.tex}
+
+Figure~\ref{fig:dags} draws four graphs and its panel (e) lists the path each one is about and the estimation choice it implies. In graph (a), the experiment, the only parents of Local are the coin flip and the stratum; the only back-door path, $D\leftarrow\text{stratum}\rightarrow Y$, is closed by stratum fixed effects, so no adjustment for $X$ is needed. Graph (b) is the biased sample of the benchmark exercise: I make owner age $S$ a cause of $D$, which opens $D\leftarrow S\rightarrow Y$ and requires back-door adjustment for $S$. Graph (c) is the threat in the real sample: being in the owner-linked sample $R$ depends on treatment and on age, so conditioning on $R$ links $D$ and $S$; adjusting for age and sex blocks the path. Graph (d) is about what not to control for. The collector makes two decisions, whether to exempt ($E$) and which reason to write ($L$); the outcome ``exempt for old age'' is $E\times\mathbf{1}[L=\text{old age}]$, defined by them rather than caused by them. Chief collection can change both through the chief's knowledge and discretion, so $L$ is never a control: it only splits the outcome into categories, which is what estimating each reason separately does. The endline question on whether chiefs favour co-ethnics is caused by treatment and by unobserved personal ties that also affect exemptions, a collider, so co-ethnicity is measured before randomization.
+
+
+
+\subsection{Model specifications}\label{sec:models}
+
+Each model below uses the 6,162-property owner-linked sample unless stated, and every random step uses seed 1465. The prediction models use 16 pre-determined features including Local, split 80/20 by neighbourhood (163 training and 41 test neighbourhoods), with all tuning on the training set.
+
+\textit{Ridge and Lasso.} With $Y$ = old-age exemption and features $\tilde{x}_i$ = Local, eleven owner covariates and their interactions with Local (covariates centred), I partial out the fixed effects from $Y$ and every feature, standardize, and solve $\hat b = \arg\min_b \frac{1}{n}\sum_i(\tilde y_i - \tilde x_i'b)^2 + \lambda\lVert b\rVert_2^2$ (Ridge) or $+\lambda\lVert b\rVert_1$ (Lasso), choosing $\lambda$ by 10-fold cross-validation with folds grouped by neighbourhood ($\lambda_{\min}$ and the 1-SE rule). Post-double-selection \citep{belloni2014} runs a Lasso of $Y$ and of $D$ on candidate controls and estimates $\beta$ by OLS with the union of the selected controls.
+
+\textit{Trees.} A regression tree predicts the leaf mean and is pruned by minimizing $\sum_m\sum_{i\in R_m}(y_i-\bar y_{R_m})^2+\alpha|T|$, with $\alpha$ chosen by grouped CV and the 1-SE rule. Bagging and the random forest average 500 trees grown on bootstrap samples, $\hat f(x)=\frac{1}{B}\sum_b T_b(x)$; the forest draws $m$ of the 16 features at each split, with $m$ chosen by out-of-bag error. Boosting updates $\hat f_b=\hat f_{b-1}+0.01\,T_b$ with depth-3 trees fitted to residuals and the number of trees chosen by grouped CV.
+
+\textit{Nuisance models for the causal learners.} The outcome model $m(x)=E[Y\mid x]$, and $\mu_d(x)=E[Y\mid D=d,x]$, is gradient boosting (depth 2, 100 trees, minimum leaf 100, the lowest grouped-CV error among eleven candidates in Table~\ref{tab:nuisance}). On the full sample, randomization makes the covariates useless for predicting Local, and a constant propensity $e(x)=\Pr(D=1)$ has a lower CV log loss than any logit or boosted classifier, so I use it; on the biased sample I use a logit of $D$ on $S$ and $X$, the functional form of the selection rule. All learners use five cross-fitting folds formed by neighbourhood, so no property's nuisance is fitted on its own neighbourhood.
+
+\textit{Matching or IPW.} Normalized inverse-probability weighting, $\hat\tau=\sum_i \frac{D_iY_i}{\hat e_i}\big/\sum_i\frac{D_i}{\hat e_i}-\sum_i\frac{(1-D_i)Y_i}{1-\hat e_i}\big/\sum_i\frac{1-D_i}{1-\hat e_i}$.
+
+\textit{Doubly robust.} The AIPW score $\psi_i=\hat\mu_1(x_i)-\hat\mu_0(x_i)+\frac{D_i(Y_i-\hat\mu_1(x_i))}{\hat e(x_i)}-\frac{(1-D_i)(Y_i-\hat\mu_0(x_i))}{1-\hat e(x_i)}$, averaged, with two outcome learners (boosted trees and a random forest) and the logit propensity \citep{robins1994}. It is consistent if either the outcome or the propensity model is right.
+
+\textit{Double machine learning.} With residuals $\tilde Y_i = Y_i-\hat m(x_i)$ and $\tilde D_i = D_i - \hat e(x_i)$, linear DML estimates $\hat\theta=\sum_i\tilde D_i\tilde Y_i/\sum_i\tilde D_i^2$ \citep{chernozhukov2018dml}; its CATE version regresses $\tilde Y_i$ on $\tilde D_i$ and $\tilde D_i(M_i-\bar M)$ for the four moderators $M_i\in\{\mathbf 1[\text{age}_i\ge 55],\ \text{female}_i,\ \text{co-ethnic}_i,\ \text{relative in state job}_i\}$. Non-linear DML minimizes $\sum_i(\tilde Y_i-\tau(x_i)\tilde D_i)^2$ over boosted trees $\tau(\cdot)$ of the six effect modifiers (age, sex, co-ethnicity, Luluwa, own and relative state job).
+
+\textit{Meta learners.} The S-learner fits $\hat\mu(x,d)$ and sets $\hat\tau(x)=\hat\mu(x,1)-\hat\mu(x,0)$; the T-learner fits $\hat\mu_1,\hat\mu_0$ separately; the X-learner imputes $\hat\mu_0$-based effects for Local and $\hat\mu_1$-based effects for Central properties, fits a second model to each and weights them by $\hat e(x)$ \citep{kunzel2019}. All use the boosted-tree base model.
+
+\textit{Causal forest.} \texttt{CausalForestDML} solves at each $x$ a weighted residual-on-residual regression $\hat\tau(x)=\arg\min_\tau\sum_i\alpha_i(x)(\tilde Y_i-\tau\tilde D_i)^2$, where $\alpha_i(x)$ is how often property $i$ shares a leaf with $x$ across 4,000 honest trees (subsample 45\%, minimum leaf 50) grown on the six effect modifiers \citep{wager2018,athey2019}. Group effects average the doubly robust scores $\Gamma_i=\hat\tau_{-i}(x_i)+\frac{\tilde D_i}{\hat e_i(1-\hat e_i)}\big(\tilde Y_i-\hat\tau_{-i}(x_i)\tilde D_i\big)$ with out-of-bag $\hat\tau_{-i}$, with clustered standard errors; the calibration test regresses $\Gamma_i$ on $\hat\tau_{-i}(x_i)-\overline{\hat\tau}$, where a significant slope near one means the forest's heterogeneity is real \citep{chernozhukov2018generic}.
+
+% ===========================================================================
+\section{Results}\label{sec:results}
+% ===========================================================================
+
+\subsection{OLS and the experimental design}
+
+\input{\tabpath/table4_ate.tex}
+
+I first reproduce the original paper (Appendix Table~\ref{tab:replication}): chief collection raises compliance by 2.3 points (SE 0.8, $N=28{,}872$) and, among registered properties, exemptions by 3.9 points, almost all through old-age exemptions, the numbers the authors read as chiefs applying the old-age rule more faithfully. Table~\ref{tab:ate} asks whether the extra old-age exemptions go to old owners. In Panel A, chiefs raise old-age exemptions by 4.8 points ($p=0.02$), 37\% of the Central mean, and lower widow exemptions by 2.7 points ($p=0.12$), so total exemptions rise by an insignificant 1.9 points. Three quarters of the old-age rise goes to owners aged 55 or older (3.6 points). The remaining quarter is new: old-age exemptions for owners under 55 rise by 1.1 points ($p=0.01$), from 1.4\% to 2.5\%, or 2.4 extra improper exemptions per 100 owners under 55. Widow exemptions of men do not rise, and the reason-free measure, the cleanest test of favours because it ignores the stated reason, rises by only 0.6 points ($p=0.33$).
+
+Panel B adds owner covariates. The improper old-age effect is unchanged (1.2 points, $p=0.01$), but the overall old-age effect falls from 4.8 to 2.6 points and loses significance: in this sample Local owners are older and more often men, and controlling for age and sex removes the part of the gap that comes from who was sampled, as graph (c) predicts. The $R^2$ rises from 0.07 to 0.20, so owner traits, not the collector, explain most of who is exempted. The 2.6-point estimate, with a bootstrap 95\% interval of $[-0.021, 0.086]$, is $\taurct$.
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\textwidth]{fig3_effect_by_age.pdf}
+\caption{Local--Central difference by owner age band: chiefs write ``old age'' more often in almost every band and ``widow'' less often, so total exemptions barely move at any age. One regression per outcome with Local interacted with six age bands, band dummies and the fixed effects of equation~\eqref{eq:ate}; 95\% CI clustered by neighbourhood. Grey bars: owners below the legal age.}\label{fig:byage}
+\end{figure}
+
+Figure~\ref{fig:byage} estimates the effect by age band. Chiefs raise old-age exemptions by 4--7 points in five of the six bands, including owners under 40 and aged 50--54, and lower widow exemptions in most of the same bands, so the effect on any exemption is small at every age. The improper old-age effect survives every check in Appendix Table~\ref{tab:robust}: cut-offs of 50, 60 and 65, which also covers the authors' 65; dropping banded ages ($p=0.05$); a logit; controlling for neighbours' treatment; and a wider sample of all 12,305 midline owners in which an unrecorded decision counts as ``not exempt'' (0.4 points, $p=0.03$). Randomization inference, re-drawing the assignment within strata 2,000 times, gives $p=0.009$ for improper old-age exemptions, $p=0.045$ for old-age exemptions and $p=0.60$ for any exemption (Figure~\ref{fig:ri}). That chiefs relabel without adding exemptions is robust; that they add old-age exemptions overall is weaker once sample composition is held fixed.
+
+How much money is at stake? The 1.1-point effect is 11.4 extra improper exemptions per 1,000 owner-linked properties. At the average liability of owners under 55 (2,244 CF) this is \$17 of liability per 1,000 properties, and since only 10.6\% of non-exempt Central properties pay, about \$1.8 of expected revenue. Chiefs add \$38 per 1,000 properties in revenue in Table~\ref{tab:replication} and \$53 with time fixed effects \citep{balan2022}. The improper exemptions cost the state one twentieth to one thirtieth of what chiefs bring in.
+
+\subsection{Regularization: which covariates carry the signal}
+
+\input{\tabpath/table5_regularization.tex}
+
+Table~\ref{tab:reg} lets the data choose among Local, eleven covariates and their eleven interactions with Local. Age dominates every path (Appendix Figure~\ref{fig:reg}); at $\lambda_{1se}$ the Lasso keeps age and one other term and drops Local, and the CV error at $\lambda_{\min}$ is not lower by more than its standard error, so no interaction adds reliable predictive power. In raw units (last column), a one-SD rise in age raises the Central old-age rate by 9.8 points but changes the Local effect by only 1.2. Entered together, the co-ethnic and Luluwa interactions offset each other ($-3.9$ and $+4.7$ points per SD), but the two variables are correlated at 0.75 and separated by only 474 owners, and their sum for a typical Luluwa co-ethnic owner is $+2.8$ points (SE 2.7). Used to select controls, the Lasso returns the same improper old-age effect (1.2 points, $p=0.02$). Two choices later in the paper follow from this block: owner age is the selection variable $S$, because it is the one covariate that strongly predicts the outcome, and age, sex and co-ethnicity are the effect modifiers of the causal learners. The two heterogeneity tables answer different questions. Appendix Table~\ref{tab:het} enters one moderator at a time in raw units and reports the Local effect when the moderator equals one and at its mean, with standard errors; none of its twelve interactions is significant, and the effect at the mean of each moderator (4.1 to 5.2 points on old-age exemptions) is close to the average effect. Table~\ref{tab:reg} enters all eleven interactions at once with covariates centred and asks which survive a penalty; its last column puts that joint model in percentage points per one-SD change.
+
+\subsection{Tree-based models: where the effect might differ}
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=0.88\textwidth]{fig4_tree.pdf}
+\caption{Pruned regression tree for any exemption (owner-linked training sample): the tree splits on age, sex and employment and never on Local. Complexity chosen by grouped 10-fold CV (1-SE rule). ``Owner female $\le 0.5$'' means a male owner; ``Owner employed $\le 0.5$'' means not employed.}\label{fig:tree}
+\end{figure}
+
+\input{\tabpath/table6_ml_errors.tex}
+
+The pruned tree (Figure~\ref{fig:tree}) never splits on Local. Its first split is at age 62.75: older owners are exempted 60\% of the time, 71\% if they do not work. Below that age men are exempted 11\% of the time and women 39\%, rising to 50\% for women aged 49.5 or more, which is the widow exemption appearing as an interaction of sex and age. Two things follow for the heterogeneity analysis. The age split above 55 says that collectors treat 55--62-year-olds as only partly eligible, so age is where effects can differ; and the sex-by-age leaf marks older women as the group for whom both the old-age and the widow rule apply, which is exactly where a collector can choose the label. Table~\ref{tab:ml} compares test errors: all models cut the error of the mean by 30--36\%, boosting is best (0.138), followed by the random forest (0.140), OLS (0.142), bagging (0.144) and the tree (0.149). The gains over OLS are small because the structure is simple, an age threshold and a sex-by-age interaction. The random forest's importance ranking (Figure~\ref{fig:imp}) puts owner age first by far, then sex; permuting Local does not raise the test error at all, because 2--5-point treatment effects are tiny next to 40--60-point gaps by age and sex. A prediction model cannot find the heterogeneity for us; the causal learners below can.
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=0.86\textwidth]{fig5_rf_importance.pdf}
+\caption{Random forest ($m=4$, 500 trees) for any exemption: owner age and sex matter most, and shuffling Local does not raise the test error. Left: mean decrease in impurity on the training data. Right: rise in test MSE when a feature is permuted (20 repeats, $\pm1$ SD).}\label{fig:imp}
+\end{figure}
+
+\subsection{The Benchmark Exercise}\label{sec:benchmark}
+
+\input{\tabpath/table7_benchmark.tex}
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\textwidth]{fig6_overlap.pdf}
+\caption{Overlap in the benchmark exercise. (a) Owner age by arm in the full sample: randomization balances it. (b) In the biased sample Local owners are 12 years older, but both arms cover ages 18 to about 90. (c) Estimated propensity score in the biased sample, treated and control on the same axes: both span 0.02--0.96, and 6.3\% of properties fall outside $[0.1, 0.9]$. Dotted line: the legal age of 55.}\label{fig:overlap}
+\end{figure}
+
+\textit{What I did.} In the experiment the coin flip solves identification, so the observational estimators have nothing to fix. To test them I break the randomization in a way I control and check which methods find the experimental answer again. The benchmark is $\taurct=0.026$, the effect on old-age exemptions in Table~\ref{tab:ate}, Panel B (bootstrap 95\% CI $[-0.021,0.086]$). The selection variable is owner age, a trait fixed before the campaign that strongly predicts the outcome: in Central each SD of age (15 years) raises the old-age exemption rate by 11 points. The story it mimics is a government that delegates where it expects compliant, settled residents, so that chiefs end up collecting from older owners. I use Recipe B: with $S$ standardized by its full-sample mean and SD, a Local property is kept with probability $\Lambda(\gamma S_i)$ and a Central property with $\Lambda(-\gamma S_i)$, with $\gamma=1$, $\alpha=0$ and seed 1465. The symmetric rule keeps 3,057 properties (1,530 Local, 1,527 Central, 191 neighbourhoods) and the pooled mean age (55.7 against 55.8), so $\taurct$ remains the right target, while Local owners are now 12 years older than Central owners (61.8 against 49.5). A logit of $D$ on $S$ in the biased sample gives a slope of 0.96 (SE 0.06), next to the $\gamma=1$ I chose, and weighting removes the imbalance in every covariate (Appendix Table~\ref{tab:recipeB}). Overlap holds (Figure~\ref{fig:overlap}): 92 Local owners are under 40 and 125 Central owners over 70.
+
+\textit{What I found.} Selection on age raises the naive estimate from 0.026 to 0.126, and its interval excludes the benchmark. Every estimator that conditions on age removes all of this bias: IPW, two doubly robust learners, linear and non-linear DML, the causal forest and the DoWhy back-door estimate lie between $-0.025$ and $0.020$, and every one of their intervals contains $\taurct$. On this draw they overshoot, landing below the benchmark, and their intervals (0.09 to 0.14 wide, against 0.11 for the benchmark) also contain zero. Repeating the exercise over 50 selection draws separates bias from luck (Appendix Table~\ref{tab:mc}): the mean gap is $+0.002$ for linear DML, $+0.006$ for IPW and $+0.001$ for regression on $S$, against $+0.097$ for the naive estimate, but the draw-to-draw standard deviation is 0.011 to 0.026, as large as the effect itself. With about 3,000 properties, precision and not bias is the limit. The doubly robust learner did not beat IPW: the logit propensity score is exactly the selection rule I built, so the protection that the outcome model adds against a wrong propensity model has nothing to protect against, while fitting a separate outcome model in each arm makes it the noisiest estimator across draws. The hidden-$S$ line is the key result. IPW, the estimator closest to the benchmark, gives 0.109 without age: it removes only 16\% of the bias, the part carried by covariates that move with age, such as employment and wall quality, and its interval excludes the benchmark. The learners correct for the confounders they see and for nothing else. For the heterogeneity results that follow, this is reassuring for one reason only: in the full sample Local was randomly assigned, so there is no hidden confounder to miss, and what the learners must get right is the shape of the effect, not its identification.
+
+\subsection{Meta learners: first heterogeneity results}
+
+\input{\tabpath/table8_metalearners.tex}
+
+Table~\ref{tab:meta} reports the meta learners on the full sample. The T- and X-learners give average effects on old-age exemptions of 0.037 and 0.036, close to the linear DML estimate (0.040) and within one bootstrap standard error of $\taurct$ (0.026); the S-learner gives 0.018 and a CATE distribution with almost no spread (SD 0.009), because a regularized model of $Y$ on 30 features rarely splits on a treatment whose effect is a few points. The T-learner's CATEs are widest (SD 0.060, 23\% negative), since each is the difference of two noisy predictions fitted on half the sample (Figure~\ref{fig:cate_meta}). I prefer the X-learner: it uses both arms for each effect and smooths the imputed effects, so it is less noisy than the T-learner and less shrunk than the S-learner. The subgroup rows contain the first heterogeneity result, and a disagreement. Within owners under 55, the experimental OLS estimate is 2.8 points ($p<0.05$), the improper old-age labels of Table~\ref{tab:ate}, and the X-learner agrees (2.6). For owners 55 or older the X-learner puts the effect at 4.6 points while the subgroup OLS gives 1.9, a gap smaller than that estimate's standard error (2.8). By sex and by co-ethnicity no learner finds a meaningful gap: the X-learner gives 3.9 points for both co-ethnic and other owners.
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\textwidth]{fig7_cate_meta.pdf}
+\caption{Distribution of property-level CATEs on old-age exemptions from the three meta learners, full experimental sample ($N=6{,}162$). Black line: mean CATE; red dashed line: $\taurct$. The S-learner shrinks the effect towards a common value; the spread of the T-learner is mostly noise.}\label{fig:cate_meta}
+\end{figure}
+
+\subsection{Double machine learning}
+
+\input{\tabpath/table9_dml_cate.tex}
+
+Table~\ref{tab:dml} runs DML on three outcomes. The outcome model removes the part of exemptions explained by age, sex and the other covariates, and the propensity model the part of Local explained by them, which under randomization is nothing; what remains is a regression of the unexplained exemption on the unexplained assignment. Cross-fitting by neighbourhood keeps a property's own neighbourhood out of its nuisance predictions, so overfitting cannot leak into $\hat\theta$. Linear DML gives $+4.0$ points on old age ($p<0.1$), $-1.6$ on widow and $+2.6$ on any exemption, and the non-linear version, whose CATE is a boosted function of the six modifiers, gives 3.6, $-1.4$ and 2.3: the two agree on the averages and differ only in how much spread they allow. The linear CATE answers the question of Table~\ref{tab:het} in a single model: the Local effect on old-age exemptions is 3.1 points larger for owners 55 or older, 1.1 larger for co-ethnics and 2.9 larger for owners with a relative in a state job, none significant. For widow exemptions the co-ethnic interaction is $-2.6$ points: if anything, chiefs remove the widow label from co-ethnics more, not less.
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=0.82\textwidth]{fig8_gain.pdf}
+\caption{Cumulative gain from ranking properties by the out-of-fold non-linear DML CATE, full experimental sample. The curve adds the doubly robust scores of the top $q$ share; the dashed line is random ranking. (a) Old-age exemptions: the curve lies above the line, so the ranking finds some of the effect. (b) Widow exemptions: the half of properties predicted least negative contributes nothing, and the whole fall in widow labels sits in the other half.}\label{fig:gain}
+\end{figure}
+
+Figure~\ref{fig:gain} asks whether the non-linear CATEs rank properties usefully. For old-age exemptions the curve sits above random ranking: the fifth of properties with the highest predicted effect has a doubly robust mean effect of 5.9 points (SE 3.6), the lowest fifth 1.5 (SE 2.6). For widow exemptions the curve rises for the first half of properties and then falls: the decline in widow labels is concentrated in half of the sample. Neither gap between top and bottom groups is significant, so the ranking is suggestive, and the causal forest is the tool to test it.
+
+\subsection{Causal forest: who is affected, and how}
+
+\input{\tabpath/table10_forest_groups.tex}
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\textwidth]{fig9_forest.pdf}
+\caption{Causal forest, full experimental sample. (a) Out-of-bag CATEs on old-age exemptions; black line: mean. (b)--(c) Effect of Local along owner age for male and female owners (co-ethnic Luluwa owner with no state job), with pointwise 95\% intervals. Below 55, the widow label falls most for women while the old-age label rises for both sexes; dotted line: the legal age of 55.}\label{fig:forest}
+\end{figure}
+
+Table~\ref{tab:forest} fits one causal forest per outcome and reports group effects from the doubly robust scores. The average effects (old age $+4.0$, widow $-1.6$, any $+2.6$ points) match DML, and owner age accounts for 52--67\% of the splits in every forest. The groups give a plain-language answer to the research question. Among owners under 55, chiefs raise old-age exemptions by 2.3 points ($p<0.1$) and lower widow exemptions by 2.6 ($p<0.05$), so the exemption rate does not change (0.4 points): for young owners chief collection is a change of label. For young men, the swap replaces a label that was already improper, ``widow'' on a male owner ($-1.7$ points), with another, ``old age'' under 55 ($+2.0$); for young women the widow label falls by 7.0 points, imprecisely, as panel (c) of Figure~\ref{fig:forest} shows. Among owners 55 or older, chiefs raise old-age exemptions by 5.6 points with almost no fall in widow labels, so the exemption rate rises by 4.6 points: here chiefs add exemptions, and these exemptions are legal. Co-ethnicity points away from favouritism: the exemption rate rises by 0.5 points for co-ethnic owners and 5.5 for others (difference $-5.0$, SE 4.2), and co-ethnics lose more widow labels. The calibration test says which of these patterns are real. For widow exemptions the slope is 1.16 (SE 0.41) and for any exemption 0.88 (SE 0.37), both significant and close to one, so the forest's heterogeneity in whether and why owners are exempted is not noise; for old-age exemptions it is 0.65 (SE 0.53), so the forest cannot tell who gets more old-age labels better than chance. A minority of pointwise intervals exclude zero (38\% for old age, 21\% for widow), so the shape in Figure~\ref{fig:forest} is a summary of groups, not a property-level prediction.
+
+\subsection{Comparing the models}
+
+The models agree on four things. First, the average effect on old-age exemptions is 2.6 to 4.8 points in every estimator on the full sample (OLS with and without covariates, the T- and X-learners, two DML variants, the causal forest), with only the shrunk S-learner below (1.8), and the effect on any exemption is small and insignificant in all of them. Second, the effect on improper old-age exemptions is about 1 point among all owners and 2--3 points among owners under 55 in OLS, the X-learner and the forest. Third, owner age is the only covariate that matters, for prediction (trees and forests), for selection (Lasso) and for the effect (causal forest importance). Fourth, no method finds a larger effect for co-ethnics: OLS interactions, penalized interactions in raw units, linear DML and the forest all put the co-ethnic difference near zero or negative. They disagree on the size of the effect for owners over 55, where OLS within the subgroup is smaller than every learner; the forest's calibration test explains why this matters little, since it cannot rank old-age effects better than chance. The benchmark exercise frames how much weight these results bear: the learners are unbiased given what they condition on, but with a few thousand properties their subgroup estimates move by 1--3 points from one sample to the next.
+
+% ===========================================================================
+\section{Discussion}\label{sec:discussion}
+% ===========================================================================
+
+Two readings of chief collection fit the average effects in \citet{balan2022}: chiefs who know better who is eligible, and chiefs who trade favours. My results separate them. A favour shows up as an extra exemption for someone who should pay. The only extra exemptions I find go to owners aged 55 or older, who are entitled to them, and among younger owners the exemption rate does not move: chiefs write ``old age'' where state agents write ``widow''. One reason may be that chiefs find ``old age'' easier to defend than a widowhood they cannot document, or that they treat elderly-looking widows as elderly; either way the owner would have been exempted anyway. The pattern for young men, where an improper widow label is replaced by an improper old-age label, says the same: the chief's form is as sloppy as the state agent's, not more generous.
+
+These results fit some of the literature and not other parts. As in Indonesia \citep{alatas2012}, local agents show no sign of capture by insiders, and the extra discretion is small next to the information they bring. Unlike the Malawian chiefs who favoured their relatives \citep{basurto2020} and unlike the ethnic favouritism in Kenyan road building \citep{burgess2015}, co-ethnic owners do not receive more exemptions; if anything they receive fewer. An exemption may be a weak currency for patronage: it is worth a 3,000 CF fee that most owners would not pay anyway, while the chief's reputation is on the line in a neighbourhood he will keep running. Like the in-group lending of \citet{fisman2017}, closeness here looks more like information than favouritism. The contrast with performance pay in Punjab \citep{khan2016} is also useful: there, collectors with the same kind of commission raised bribes, whereas chiefs here did not use exemptions to drain the tax base. Finally, the result complements the evidence that low enforcement capacity, not only tax rates, limits what Kananga can collect \citep{bergeron2024}: delegating to chiefs raised compliance without opening a costly leak through exemptions.
+
+The methods have a lesson of their own. The benchmark exercise shows that doubly robust estimation, DML and causal forests correct for the confounders they see and for nothing else: hiding age leaves 84\% of the bias. In this paper that is not a threat to the heterogeneity results, which rest on random assignment, but it would be in an observational study of the same question, for example one comparing chiefdoms that chose to collect taxes themselves. The same exercise warns that with samples of a few thousand, one biased draw can miss the truth by as much as the effect itself, so conclusions about subgroups should rest on calibration tests and repeated agreement across methods rather than on one forest.
+
+For policy, the most useful product is the audit itself. Comparing the reason on each exemption with the owner's recorded age and sex is a check a tax ministry can run on paper, the same logic that makes audits effective in spending \citep{olken2007} and paper trails effective in taxation \citep{pomeranz2015}. Here it would flag about one improper old-age exemption per 100 owners and show that most flagged cases are relabels, not new exemptions. A ministry that delegates collection to chiefs can therefore monitor them cheaply, and in Kananga it would have found little to worry about.
+
+% ===========================================================================
+\section{Conclusion}\label{sec:conc}
+% ===========================================================================
+
+I asked whether replacing state collectors with neighbourhood chiefs increases tax exemptions that have no legal basis, and for which owners. The answer is: very few, and not the kind a corrupt agent would grant. Chiefs exempt the same share of owners as state agents. What changes is the reason they write down: ``old age'' more often and ``widow'' less often, and in about one case in four the ``old-age'' owner is younger than the law allows. Below 55 the change is a relabel that leaves the exemption rate unchanged; above 55 chiefs add exemptions that the law allows; and owners who share the chief's ethnicity gain nothing.
+
+In plain terms, the chiefs in this experiment behaved like mostly honest civil servants who bend the paperwork at the margin, not like agents who sell exemptions. The improper old-age exemptions add up to about 2.4 per 100 owners under 55 and cost the state roughly \$2 of expected revenue per 1,000 properties, while chiefs raise revenue by \$38--53 per 1,000 properties. The state loses far less through chiefs' exemptions than it gains through their collection. The machine-learning estimators reach the same answer as the experiment, and the benchmark exercise shows when they can be trusted: when every confounder is in the data, which random assignment guarantees here and an observational study would have to argue.
+
+Two limits qualify these conclusions. Owner age is reported after the exemption was recorded, and the estimates apply only to properties with a recorded decision and an interviewed owner; the age checks and the wider sample suggest neither drives the results, but neither can be ruled out entirely. Future work could link more owners to their age before the campaign, bound the composition of the owner-linked sample, and test whether the relabelling disappears where collectors are told that reasons will be checked, which would turn the paper audit proposed here into an experiment of its own.
+
+% ===========================================================================
+\begin{thebibliography}{99}\setlength{\itemsep}{1pt}\small
+
+\bibitem[Acemoglu et~al.(2014)]{acemoglu2014} Acemoglu, D., Reed, T., and Robinson, J.~A. (2014). Chiefs: Economic development and elite control of civil society in Sierra Leone. \textit{Journal of Political Economy}, 122(2), 319--368.
+
+\bibitem[Alatas et~al.(2012)]{alatas2012} Alatas, V., Banerjee, A., Hanna, R., Olken, B.~A., and Tobias, J. (2012). Targeting the poor: Evidence from a field experiment in Indonesia. \textit{American Economic Review}, 102(4), 1206--1240.
+
+\bibitem[Anderson et~al.(2015)]{anderson2015} Anderson, S., Francois, P., and Kotwal, A. (2015). Clientelism in Indian villages. \textit{American Economic Review}, 105(6), 1780--1816.
+
+\bibitem[Athey et~al.(2019)]{athey2019} Athey, S., Tibshirani, J., and Wager, S. (2019). Generalized random forests. \textit{Annals of Statistics}, 47(2), 1148--1178.
+
+\bibitem[Bal\'an et~al.(2022)]{balan2022} Bal\'an, P., Bergeron, A., Tourek, G., and Weigel, J.~L. (2022). Local elites as state capacity: How city chiefs use local information to increase tax compliance in the Democratic Republic of the Congo. \textit{American Economic Review}, 112(3), 762--797. Data: doi.org/10.3886/E147561V1.
+
+\bibitem[Basurto et~al.(2020)]{basurto2020} Basurto, M.~P., Dupas, P., and Robinson, J. (2020). Decentralization and efficiency of subsidy targeting: Evidence from chiefs in rural Malawi. \textit{Journal of Public Economics}, 185, 104047.
+
+\bibitem[Belloni et~al.(2014)]{belloni2014} Belloni, A., Chernozhukov, V., and Hansen, C. (2014). Inference on treatment effects after selection among high-dimensional controls. \textit{Review of Economic Studies}, 81(2), 608--650.
+
+\bibitem[Bergeron et~al.(2024)]{bergeron2024} Bergeron, A., Tourek, G., and Weigel, J.~L. (2024). The state capacity ceiling on tax rates: Evidence from randomized tax abatements in the DRC. \textit{Econometrica}, 92(4), 1163--1193.
+
+\bibitem[Besley and Persson(2009)]{besley2009} Besley, T., and Persson, T. (2009). The origins of state capacity: Property rights, taxation, and politics. \textit{American Economic Review}, 99(4), 1218--1244.
+
+\bibitem[Besley and Persson(2014)]{besley2014} Besley, T., and Persson, T. (2014). Why do developing countries tax so little? \textit{Journal of Economic Perspectives}, 28(4), 99--120.
+
+\bibitem[Burgess et~al.(2015)]{burgess2015} Burgess, R., Jedwab, R., Miguel, E., Morjaria, A., and Padr\'o i Miquel, G. (2015). The value of democracy: Evidence from road building in Kenya. \textit{American Economic Review}, 105(6), 1817--1851.
+
+\bibitem[Chernozhukov et~al.(2018a)]{chernozhukov2018dml} Chernozhukov, V., Chetverikov, D., Demirer, M., Duflo, E., Hansen, C., Newey, W., and Robins, J. (2018a). Double/debiased machine learning for treatment and structural parameters. \textit{Econometrics Journal}, 21(1), C1--C68.
+
+\bibitem[Chernozhukov et~al.(2018b)]{chernozhukov2018generic} Chernozhukov, V., Demirer, M., Duflo, E., and Fern\'andez-Val, I. (2018b). Generic machine learning inference on heterogeneous treatment effects in randomized experiments. NBER Working Paper 24678.
+
+\bibitem[Fisman et~al.(2017)]{fisman2017} Fisman, R., Paravisini, D., and Vig, V. (2017). Cultural proximity and loan outcomes. \textit{American Economic Review}, 107(2), 457--492.
+
+\bibitem[Gadenne and Singhal(2014)]{gadenne2014} Gadenne, L., and Singhal, M. (2014). Decentralization in developing economies. \textit{Annual Review of Economics}, 6, 581--604.
+
+\bibitem[Khan et~al.(2016)]{khan2016} Khan, A.~Q., Khwaja, A.~I., and Olken, B.~A. (2016). Tax farming redux: Experimental evidence on performance pay for tax collectors. \textit{Quarterly Journal of Economics}, 131(1), 219--271.
+
+\bibitem[Kleven et~al.(2011)]{kleven2011} Kleven, H.~J., Knudsen, M.~B., Kreiner, C.~T., Pedersen, S., and Saez, E. (2011). Unwilling or unable to cheat? Evidence from a tax audit experiment in Denmark. \textit{Econometrica}, 79(3), 651--692.
+
+\bibitem[K\"unzel et~al.(2019)]{kunzel2019} K\"unzel, S.~R., Sekhon, J.~S., Bickel, P.~J., and Yu, B. (2019). Metalearners for estimating heterogeneous treatment effects using machine learning. \textit{Proceedings of the National Academy of Sciences}, 116(10), 4156--4165.
+
+\bibitem[LaLonde(1986)]{lalonde1986} LaLonde, R.~J. (1986). Evaluating the econometric evaluations of training programs with experimental data. \textit{American Economic Review}, 76(4), 604--620.
+
+\bibitem[Olken(2007)]{olken2007} Olken, B.~A. (2007). Monitoring corruption: Evidence from a field experiment in Indonesia. \textit{Journal of Political Economy}, 115(2), 200--249.
+
+\bibitem[Pomeranz(2015)]{pomeranz2015} Pomeranz, D. (2015). No taxation without information: Deterrence and self-enforcement in the value added tax. \textit{American Economic Review}, 105(8), 2539--2569.
+
+\bibitem[Robins et~al.(1994)]{robins1994} Robins, J.~M., Rotnitzky, A., and Zhao, L.~P. (1994). Estimation of regression coefficients when some regressors are not always observed. \textit{Journal of the American Statistical Association}, 89(427), 846--866.
+
+\bibitem[Sharma and Kiciman(2020)]{sharma2020} Sharma, A., and Kiciman, E. (2020). DoWhy: An end-to-end library for causal inference. arXiv:2011.04216.
+
+\bibitem[Wager and Athey(2018)]{wager2018} Wager, S., and Athey, S. (2018). Estimation and inference of heterogeneous treatment effects using random forests. \textit{Journal of the American Statistical Association}, 113(523), 1228--1242.
+
+\end{thebibliography}
+
+% ===========================================================================
+\clearpage
+\appendix
+\renewcommand{\thetable}{A\arabic{table}}\setcounter{table}{0}
+\renewcommand{\thefigure}{A\arabic{figure}}\setcounter{figure}{0}
+\section*{Appendix}
+\addcontentsline{toc}{section}{Appendix}
+
+\FloatBarrier
+\subsection*{A.1 Owner age, replication and robustness}
+
+\input{\tabpath/tableA1_age_checks.tex}
+\input{\tabpath/tableA2_replication.tex}
+\input{\tabpath/tableA3_robustness.tex}
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\textwidth]{figA1_ri.pdf}
+\caption{Randomization inference: the actual Local coefficient (orange line) against 2,000 within-stratum re-assignments for (a) old-age exemptions, (b) old-age exemptions of owners under 55 and (c) any exemption. Seed 1465.}\label{fig:ri}
+\end{figure}
+
+\FloatBarrier
+\subsection*{A.2 Balance and SUTVA}
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=0.66\textwidth]{figA2_balance.pdf}
+\caption{Standardized Local--Central differences (stratum fixed effects, 95\% CI clustered by neighbourhood): owner traits are balanced in the full midline sample but less so in the owner-linked sample. Dotted lines mark $\pm0.1$ SD.}\label{fig:balance}
+\end{figure}
+
+\input{\tabpath/tableA4_spillover.tex}
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=0.6\textwidth]{figA3_network.pdf}
+\caption{Adjacency network of the 351 experimental neighbourhoods (an edge is a shared border). Local and Central neighbourhoods are interleaved, so the share of Local neighbours varies. Layout by graph distance, not geography.}\label{fig:network}
+\end{figure}
+
+\FloatBarrier
+\subsection*{A.3 Heterogeneity with OLS and regularization}
+
+\input{\tabpath/tableA5_heterogeneity.tex}
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=0.92\textwidth]{figA4a_ridge.pdf}\\
+\includegraphics[width=0.92\textwidth]{figA4b_lasso.pdf}
+\caption{Ridge (top) and Lasso (bottom): coefficient paths and grouped 10-fold CV error ($\pm1$ SE). Age dominates every path; no interaction stands out. Dashed line: $\lambda_{\min}$; dotted line: $\lambda_{1se}$. Outcome: exempt for old age.}\label{fig:reg}
+\end{figure}
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=0.85\textwidth]{figA5_pdp.pdf}
+\caption{Partial dependence of the random forest's prediction of old-age exemption on owner age with Local set to 0 and 1 (left) and their difference (right): the Local shift is spread across all ages. A prediction model, not a causal estimate.}\label{fig:pdp}
+\end{figure}
+
+\FloatBarrier
+\subsection*{A.4 Causal machine learning: nuisance models and the benchmark exercise}
+
+\input{\tabpath/tableA6_nuisance_cv.tex}
+\input{\tabpath/tableA7_recipeB.tex}
+\input{\tabpath/tableA8_montecarlo.tex}
+
+\FloatBarrier
+\subsection*{A.5 Reproduction}
+
+All code is at \url{https://github.com/tsuning0905/MA_ECON1465}. Running \texttt{python 00\_master/00\_master.py} rebuilds every table and figure from the raw files in \texttt{0\_RawData/}, which are never modified: \texttt{01\_preanalysis/} ports the authors' data construction to Python (reproducing their Table 4, column 1) and builds all variables; \texttt{02\_analysis/02\_analysis.py} writes Tables 1--6 and A1--A5 and Figures 1, 3--5 and A1--A5; \texttt{02\_analysis/02\_causal\_ml.py} writes Tables 7--10 and A6--A8 and Figures 6--9, with every number quoted in the text saved in \texttt{03\_output/tables/key\_numbers*.csv}. Regressions use \texttt{statsmodels}, prediction models \texttt{scikit-learn}, causal learners \texttt{EconML} and the back-door estimate \texttt{DoWhy} \citep{sharma2020}. Seed 1465 throughout. In regressions, missing controls are set to the sample mean with a missing indicator.
+
+\end{document}
